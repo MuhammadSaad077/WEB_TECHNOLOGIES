@@ -1,0 +1,66 @@
+[
+  {
+    "id": "paris",
+    "name": "Eiffel Tower",
+    "category": "Landmarks",
+    "price": 629.99,
+    "image": "paris-card.webp",
+    "description": "Build a Paris postcard for your shelf. A golden tower rises above the rooftops, with the Arc de Triomphe and Notre-Dame nestled at its feet."
+  },
+  {
+    "id": "falcon",
+    "name": "Millennium Falcon",
+    "category": "Display",
+    "price": 169.99,
+    "image": "falcon.webp",
+    "description": "Explore the freighter’s asymmetrical silhouette, from the offset cockpit to the two forward mandibles."
+  },
+  {
+    "id": "blossom",
+    "name": "Spring Garden",
+    "category": "Display",
+    "price": 49.99,
+    "image": "garden.webp",
+    "description": "Frame a miniature garden with pink blossoms, a footbridge and a bright blue stream."
+  },
+  {
+    "id": "sian",
+    "name": "Lamborghini Sián",
+    "category": "Cars",
+    "price": 449.99,
+    "image": "lambo.jpg",
+    "description": "Recreate the sharp lines of a lime-green supercar, from the low nose to the angular rear bodywork."
+  },
+  {
+    "id": "castle",
+    "name": "Hogwarts Castle",
+    "category": "Landmarks",
+    "price": 149.99,
+    "image": "castle.webp",
+    "description": "Assemble a castle skyline with tall spires, stone courtyards and a rocky foundation."
+  },
+  {
+    "id": "tokyo",
+    "name": "Tokyo Skyline",
+    "category": "Landmarks",
+    "price": 59.99,
+    "image": "tokyo.webp",
+    "description": "Bring the city to life in a colourful mosaic with a vivid sunset and a tower at its centre."
+  },
+  {
+    "id": "chiron",
+    "name": "Bugatti Chiron",
+    "category": "Cars",
+    "price": 24.99,
+    "image": "chiron.webp",
+    "description": "Build a compact orange sports car with contrasting black details and a sweeping side profile."
+  },
+  {
+    "id": "classic",
+    "name": "Classic Brick Box",
+    "category": "Creative",
+    "price": 34.99,
+    "image": "brick_box.jpg",
+    "description": "Start with a box of colourful pieces and build your own animals, vehicles and miniature houses."
+  }
+]
