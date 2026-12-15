@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from pymongo import MongoClient
 from pymongo.errors import PyMongoError
 
+from . import auth
 from .seed import CATALOG
 
 
@@ -25,6 +26,8 @@ async def lifespan(app):
             db.products.update_one(
                 {"_id": product["_id"]}, {"$setOnInsert": product}, upsert=True
             )
+        db.users.create_index("email", unique=True)
+        db.sessions.create_index("expires_at", expireAfterSeconds=0)
         app.state.db = db
         yield
 
@@ -78,6 +81,8 @@ def product_detail(product_id: str, request: Request):
         raise HTTPException(404, "Product not found.")
     return public_product(product)
 
+
+app.include_router(auth.router)
 
 # Keep this last so the API routes take precedence.
 frontend = Path(__file__).resolve().parents[1] / "frontend"
