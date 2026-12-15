@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account | BrickShop</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="shop.js"></script>
+  <script defer src="auth.js"></script>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Main">
+      <a class="logo" href="index.html">BRICK<br>SHOP</a>
+      <a href="index.html#products">Shop sets</a>
+      <a class="featured" href="product.html?id=paris">Featured set</a>
+      <a id="account" href="login.html">Sign in</a>
+      <a class="bag" href="cart.html">
+        <svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor"
+             stroke-width="2" aria-hidden="true">
+          <path d="M3 7h14l1 13H2L3 7ZM6 10V6a4 4 0 0 1 8 0v4"/>
+        </svg>
+        Cart <span id="count">0</span>
+      </a>
+    </nav>
+  </header>
+  <main>
+    <section class="auth wrap">
+      <form id="register">
+        <span class="tag">BrickShop account</span>
+        <h1>Create account</h1>
+        <p id="message" role="status"></p>
+        <label for="email">Email address</label>
+        <input type="email" id="email" autocomplete="email" maxlength="254" required>
+        <label for="password">Password</label>
+        <input type="password" id="password" autocomplete="new-password"
+               minlength="8" maxlength="128" required aria-describedby="hint">
+        <p id="hint">Use at least 8 characters.</p>
+        <button type="submit">Create account</button>
+        <a id="switch" href="login.html">Already registered? Sign in</a>
+      </form>
+    </section>
+    <p id="error" class="wrap" role="alert" hidden></p>
+  </main>
+  <footer><div class="wrap">BrickShop &nbsp; / &nbsp; CSC336 · Assignment 4 · Student demo</div></footer>
+  <div id="notice" role="status"></div>
+</body>
+</html>
