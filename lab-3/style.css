@@ -52,3 +52,13 @@ button {
 button:hover { background: #ffe475; }
 button:disabled { background: #edf1f7; color: #73809a; cursor: default; }
 output { font-size: 1.4rem; font-weight: bold; }
+
+label { display: block; font-weight: bold; }
+input {
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #8694af;
+}
+ul { padding: 0; margin-bottom: 0; list-style: none; }
+li { border-top: 1px solid #d9dfeb; padding: 8px 0; }
