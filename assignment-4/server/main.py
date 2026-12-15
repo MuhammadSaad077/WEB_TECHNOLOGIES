@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from pymongo import MongoClient
 from pymongo.errors import PyMongoError
 
-from . import auth
+from . import auth, orders
 from .seed import CATALOG
 
 
@@ -83,6 +83,7 @@ def product_detail(product_id: str, request: Request):
 
 
 app.include_router(auth.router)
+app.include_router(orders.router)
 
 # Keep this last so the API routes take precedence.
 frontend = Path(__file__).resolve().parents[1] / "frontend"
