@@ -1,0 +1,68 @@
+"""Initial catalog only. Requests always read from MongoDB."""
+
+CATALOG = [
+    {
+        "_id": "paris",
+        "name": "Eiffel Tower",
+        "category": "Landmarks",
+        "price_cents": 62999,
+        "image": "paris-card.webp",
+        "description": "Build a Paris postcard for your shelf. A golden tower rises above the rooftops, with the Arc de Triomphe and Notre-Dame nestled at its feet.",
+    },
+    {
+        "_id": "falcon",
+        "name": "Millennium Falcon",
+        "category": "Display",
+        "price_cents": 16999,
+        "image": "falcon.webp",
+        "description": "Explore the freighter’s asymmetrical silhouette, from the offset cockpit to the two forward mandibles.",
+    },
+    {
+        "_id": "blossom",
+        "name": "Spring Garden",
+        "category": "Display",
+        "price_cents": 4999,
+        "image": "garden.webp",
+        "description": "Frame a miniature garden with pink blossoms, a footbridge and a bright blue stream.",
+    },
+    {
+        "_id": "sian",
+        "name": "Lamborghini Sián",
+        "category": "Cars",
+        "price_cents": 44999,
+        "image": "lambo.jpg",
+        "description": "Recreate the sharp lines of a lime-green supercar, from the low nose to the angular rear bodywork.",
+    },
+    {
+        "_id": "castle",
+        "name": "Hogwarts Castle",
+        "category": "Landmarks",
+        "price_cents": 14999,
+        "image": "castle.webp",
+        "description": "Assemble a castle skyline with tall spires, stone courtyards and a rocky foundation.",
+    },
+    {
+        "_id": "tokyo",
+        "name": "Tokyo Skyline",
+        "category": "Landmarks",
+        "price_cents": 5999,
+        "image": "tokyo.webp",
+        "description": "Bring the city to life in a colourful mosaic with a vivid sunset and a tower at its centre.",
+    },
+    {
+        "_id": "chiron",
+        "name": "Bugatti Chiron",
+        "category": "Cars",
+        "price_cents": 2499,
+        "image": "chiron.webp",
+        "description": "Build a compact orange sports car with contrasting black details and a sweeping side profile.",
+    },
+    {
+        "_id": "classic",
+        "name": "Classic Brick Box",
+        "category": "Creative",
+        "price_cents": 3499,
+        "image": "brick_box.jpg",
+        "description": "Start with a box of colourful pieces and build your own animals, vehicles and miniature houses.",
+    },
+]
