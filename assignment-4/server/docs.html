@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BrickShop | API reference</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header><nav class="wrap"><a class="logo" href="/">BRICK<br>SHOP</a> API reference</nav></header>
+  <main class="wrap section">
+    <h1>BrickShop API</h1>
+    <p>Open a GET link for live JSON. Use the store forms to send POST requests.</p>
+    <h2>Catalog</h2>
+    <p><a href="/api/products">GET /api/products</a> · All products (200)</p>
+    <p><a href="/api/products/paris">GET /api/products/paris</a> · One set (200 or 404)</p>
+    <h2>Accounts</h2>
+    <p><a href="/register.html">POST /api/auth/register</a> · Email and password (201 or 409)</p>
+    <p><a href="/login.html">POST /api/auth/login</a> · Start a session (200 or 401)</p>
+    <p><a href="/api/auth/me">GET /api/auth/me</a> · Current email or null (200)</p>
+    <p>POST /api/auth/logout · Use Sign out to end the session (204)</p>
+    <h2>Orders</h2>
+    <p><a href="/cart.html">POST /api/orders</a> · Checkout requires a signed-in customer.</p>
+    <p>Send items and delivery details. A saved order returns 201, order_id and total_cents.</p>
+    <p>Invalid input returns 400. Sign in again for 401. A missing product returns 404.</p>
+  </main>
+</body>
+</html>

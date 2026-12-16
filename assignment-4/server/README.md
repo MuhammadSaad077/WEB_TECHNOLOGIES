@@ -1,33 +1,32 @@
-# FastAPI and MongoDB setup
+# BrickShop server
 
-Use Python 3.11 or 3.12 and a running MongoDB Community server. The default connection is `mongodb://127.0.0.1:27017` and the default database is `brickshop_a4`. If MongoDB is installed as a Windows service, check that the MongoDB Server service is running. Compass is an optional viewer.
+Use Node.js 24 with npm and a running MongoDB Community server. MongoDB Compass is optional. The default URI is `mongodb://127.0.0.1:27017` and the database is `brickshop_a4`.
 
-## Windows PowerShell
+## Local setup
 
-Open the repository root and run the following commands. The first three commands set up the project once.
+Open a terminal at the repository root. Stop Lab 4 first because it also uses port 8000.
 
-```powershell
+```sh
 cd assignment-4
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r server/requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn server.main:app --host 127.0.0.1 --port 8000
+npm ci
+npm start
 ```
 
-For Python 3.11 use `py -3.11` in the second command. For macOS or Linux, create the environment using `python3 -m venv .venv` and replace the Python executable in the last two commands with `.venv/bin/python`.
+The package and lockfile live in assignment-4. Repeat npm ci after changing dependencies. For later runs, use npm start in that folder. On Windows, use npm.cmd if PowerShell blocks npm.ps1. Use npm run dev for automatic restart while editing. Stop the server with Ctrl+C.
 
-Open <http://127.0.0.1:8000/> in a browser. Stop Uvicorn with Ctrl+C. If port 8000 is already used by Lab 4, stop that server or choose another port and open the corresponding address.
+Open [BrickShop](http://127.0.0.1:8000/), [the route reference](http://127.0.0.1:8000/docs) or [the product list](http://127.0.0.1:8000/api/products). Express serves both the frontend and API. Opening the HTML file directly bypasses the server.
 
-## Database settings
+## Data and settings
 
-The server checks MongoDB at startup. It inserts missing products and creates unique email and session expiry indexes. Subsequent runs preserve existing records. The collections are `products`, `users`, `sessions` and `orders`.
+The MongoDB driver connects before Express listens. Startup inserts only missing product IDs, creates a unique email index and sets up expiry for sessions. Existing users, products and orders remain in place. Passwords use Argon2id. A session lasts eight hours. The API checks expiry on every lookup.
 
-To use a different instance, set `MONGODB_URI` and optionally `MONGODB_DB` in the terminal environment before starting Uvicorn. Keep credentials out of tracked files. Set `COOKIE_SECURE=1` for HTTPS. The default is intended for local HTTP. If startup times out, check MongoDB and its connection string.
+Local defaults require no configuration file. For overrides, copy .env.example to .env in assignment-4 and restart. Node loads that file at startup. Values set in the terminal take precedence. Keep credentials out of Git.
 
-## Integration tests
+- MONGODB_URI selects the database server. If startup times out, check the MongoDB Server service and URI.
+- MONGODB_DB selects the database name.
+- PORT selects the local HTTP port.
+- COOKIE_SECURE defaults to 0 for local HTTP. Use 1 for HTTPS.
 
-Run from assignment-4. Use a local test instance where the test process can create and drop its own randomly named databases. The tests use the configured URI and override the database name with a unique test name.
+## Tests
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r tests/requirements.txt
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-```
+Run `npm test` from assignment-4. The tests use the Node test runner, a temporary HTTP port and a random brickshop_test_ database. They drop that test database on completion. Use a local instance with permission to create and drop temporary databases. To use a custom test server, export MONGODB_URI in the test terminal. Tests do not read .env or use MONGODB_DB.

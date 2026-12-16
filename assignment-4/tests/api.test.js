@@ -1,0 +1,128 @@
+const { test, before, after, beforeEach } = require("node:test");
+const assert = require("node:assert/strict");
+const { once } = require("node:events");
+const { randomUUID } = require("node:crypto");
+const { ObjectId } = require("mongodb");
+const createApp = require("../server");
+const connect = require("../server/database");
+
+const user = { email: "student@example.com", password: "practice-only" };
+const order = {
+  items: [{ id: "paris", quantity: 2 }, { id: "chiron", quantity: 1 }],
+  delivery: {
+    name: "Test Student", email: "delivery@example.com",
+    phone: "0300-1234567", address: "Demo Street"
+  }
+};
+let db, client, server, base;
+
+before(async () => {
+  ({ db, client } = await connect("brickshop_test_" + randomUUID()));
+  server = createApp(db).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  base = "http://127.0.0.1:" + server.address().port;
+});
+
+beforeEach(async () => {
+  for (const name of ["users", "sessions", "orders"]) {
+    await db.collection(name).deleteMany({});
+  }
+});
+
+after(async () => {
+  server?.close();
+  try { await db?.dropDatabase(); } finally { await client?.close(); }
+});
+
+function post(path, body, cookie = "") {
+  return fetch(base + "/api/" + path, {
+    method: "POST", headers: { "Content-Type": "application/json", cookie },
+    body: JSON.stringify(body)
+  });
+}
+
+async function signIn() {
+  const registration = await post("auth/register", user);
+  assert.equal(registration.status, 201);
+  assert.deepEqual(await registration.json(), { email: user.email });
+  const login = await post("auth/login", user);
+  assert.equal(login.status, 200);
+  const cookie = login.headers.get("set-cookie");
+  assert.match(cookie, /HttpOnly/);
+  assert.match(cookie, /SameSite=Strict/);
+  return cookie.split(";")[0];
+}
+
+test("serves the store and reads product prices from MongoDB", async () => {
+  assert.equal((await fetch(base)).status, 200);
+  assert.equal((await fetch(base + "/docs")).status, 200);
+  const response = await fetch(base + "/api/products");
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("server-timing"), /app;dur=/);
+  assert.equal((await response.json()).length, 8);
+  const filter = { _id: "paris" };
+  const products = db.collection("products");
+  try {
+    await products.updateOne(filter, { $set: { price_cents: 4321 } });
+    const detail = await fetch(base + "/api/products/paris");
+    assert.equal((await detail.json()).price, 43.21);
+  } finally {
+    await products.updateOne(filter, { $set: { price_cents: 62999 } });
+  }
+  assert.equal((await fetch(base + "/api/products/missing")).status, 404);
+});
+
+test("hashes passwords, rejects duplicates and checks credentials", async () => {
+  assert.equal((await post("auth/register", {})).status, 400);
+  await signIn();
+  const account = await db.collection("users").findOne({});
+  assert.equal(account.password, undefined);
+  assert.match(account.password_hash, /^\$argon2id\$/);
+  const duplicate = { ...user, email: " STUDENT@example.com " };
+  assert.equal((await post("auth/register", duplicate)).status, 409);
+  assert.equal((await post("auth/login", { ...user, password: "wrong-pass" })).status, 401);
+});
+
+test("saves the authenticated owner and catalog prices", async () => {
+  const cookie = await signIn();
+  const response = await post("orders", order, cookie);
+  assert.equal(response.status, 201);
+  const result = await response.json();
+  const record = await db.collection("orders").findOne({ _id: new ObjectId(result.order_id) });
+  assert.equal(result.total_cents, 128497);
+  assert.equal(record.total_cents, 128497);
+  assert.equal(record.items[0].unit_cents, 62999);
+  const owner = await db.collection("users").findOne({ email: user.email });
+  assert.ok(record.user_id.equals(owner._id));
+});
+
+test("requires a session and revokes it on logout", async () => {
+  assert.equal((await post("orders", order)).status, 401);
+  const cookie = await signIn();
+  const me = () => fetch(base + "/api/auth/me", { headers: { cookie } }).then(r => r.json());
+  assert.equal((await me()).email, user.email);
+  assert.equal((await post("auth/logout", {}, cookie)).status, 204);
+  assert.equal((await me()).email, null);
+  assert.equal((await post("orders", order, cookie)).status, 401);
+});
+
+test("checks expiration before database cleanup", async () => {
+  const cookie = await signIn();
+  await db.collection("sessions").updateMany({}, { $set: { expires_at: new Date(0) } });
+  assert.equal((await post("orders", order, cookie)).status, 401);
+});
+
+test("rejects invalid carts, extra fields, bad delivery details and missing sets", async () => {
+  const cookie = await signIn();
+  const item = order.items[0];
+  for (const items of [[], [item, item], [{ ...item, price: 1 }], [null],
+    ...[true, 0, 1000, "1", 1.5].map(quantity => [{ ...item, quantity }])]) {
+    assert.equal((await post("orders", { ...order, items }, cookie)).status, 400);
+  }
+  const delivery = { ...order.delivery, phone: "123" };
+  assert.equal((await post("orders", { ...order, delivery }, cookie)).status, 400);
+  assert.equal((await post("orders", { ...order, user_id: "x" }, cookie)).status, 400);
+  const items = [{ ...item, id: "missing" }];
+  assert.equal((await post("orders", { ...order, items }, cookie)).status, 404);
+  assert.equal(await db.collection("orders").countDocuments(), 0);
+});

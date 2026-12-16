@@ -6,7 +6,7 @@ Same reference site as Assignment 2 — [LEGO Official Online Shop](https://www.
 
 ## Running the project
 
-Follow the [server setup instructions](server/README.md) to start MongoDB and FastAPI. Open <http://127.0.0.1:8000/>. FastAPI serves the frontend and the API on the same origin. No separate Live Server is needed.
+Follow the [server setup instructions](server/README.md) to start MongoDB and the Node.js server. Open <http://127.0.0.1:8000/>. Express 5 serves the frontend and the API on the same origin. No separate Live Server is needed.
 
 The catalog and product detail pages fetch data from the database. The cart keeps product IDs and quantities in localStorage. Registration creates an account. Signing in returns a shopper to checkout if that is where they started. Only the server selects the order owner and calculates the total.
 
@@ -22,7 +22,7 @@ The catalog and product detail pages fetch data from the database. The cart keep
 | POST | /api/auth/logout | 204 · session revoked |
 | POST | /api/orders | 201 · order ID and total in cents |
 
-Invalid input returns 400, invalid credentials or missing authentication return 401, missing sets return 404 and duplicate registrations return 409. The custom middleware adds a Server-Timing header. Interactive API documentation is available at [the local docs page](http://127.0.0.1:8000/docs).
+Invalid input returns 400, invalid credentials or missing authentication return 401, missing sets return 404 and duplicate registrations return 409. The custom middleware adds a Server-Timing header. A route reference with live links is available at [the local docs page](http://127.0.0.1:8000/docs).
 
 ## Files
 

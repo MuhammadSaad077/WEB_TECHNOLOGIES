@@ -1,6 +1,5 @@
-"""Initial catalog only. Requests always read from MongoDB."""
-
-CATALOG = [
+// Initial products only. Requests read the catalog from MongoDB.
+module.exports = [
     {
         "_id": "paris",
         "name": "Eiffel Tower",
@@ -65,4 +64,4 @@ CATALOG = [
         "image": "brick_box.jpg",
         "description": "Start with a box of colourful pieces and build your own animals, vehicles and miniature houses.",
     },
-]
+];
