@@ -2,30 +2,41 @@
 
 Muhammad Saad Lodhi · FA24-BCS-077 · CSC336
 
-Same reference site as Assignment 2 — [LEGO Official Online Shop](https://www.lego.com/en-nl). BrickShop is a student project. Use fictional delivery details. Orders are stored in MongoDB. There is no payment or shipping service.
+Same reference site as Assignment 2 — [LEGO Official Online Shop](https://www.lego.com/en-nl). The storefront keeps the original BrickShop catalog, euro prices and AI-assisted Paris banner. This student demo stores orders without processing payment or shipping. Use fictional delivery details.
 
-## Running the project
+## Run locally
 
-Follow the [server setup instructions](server/README.md) to start MongoDB and the Node.js server. Open <http://127.0.0.1:8000/>. Express 5 serves the frontend and the API on the same origin. No separate Live Server is needed.
+Start MongoDB Community Server. With Node.js 24 installed, run these commands from the repository root.
 
-The catalog and product detail pages fetch data from the database. The cart keeps product IDs and quantities in localStorage. Registration creates an account. Signing in returns a shopper to checkout if that is where they started. Only the server selects the order owner and calculates the total.
+```sh
+cd assignment-4
+npm ci
+npm run admin -- manager@example.com
+npm start
+```
 
-## Routes
+The admin command is optional. Run it once with an unused email and save the generated password privately. Change it after signing in. Only the local CLI creates administrators. Public registration always creates a customer.
 
-| Method | Path | Success |
+The first start builds React and seeds missing data. Later runs only need `npm start`. On Windows PowerShell use `npm.cmd` if script execution is blocked. See [server setup](server/README.md) for configuration and upgrade notes.
+
+| Page | Default local URL | Access |
 | --- | --- | --- |
-| GET | /api/products | 200 · catalog |
-| GET | /api/products/paris | 200 · single product by ID |
-| POST | /api/auth/register | 201 · account created |
-| POST | /api/auth/login | 200 · session cookie issued |
-| GET | /api/auth/me | 200 · current email or null |
-| POST | /api/auth/logout | 204 · session revoked |
-| POST | /api/orders | 201 · order ID and total in cents |
+| Store | [Home](http://127.0.0.1:5000/) · [Shop](http://127.0.0.1:5000/shop) | Public |
+| Cart and checkout | [Cart](http://127.0.0.1:5000/cart) · [My orders](http://127.0.0.1:5000/orders) | Sign in to order |
+| EJS dashboard | [Admin](http://127.0.0.1:5000/admin) | Admin session |
+| React dashboard | [React admin](http://127.0.0.1:5000/react-admin/) | Separate admin JWT login |
+| API | [Reference](http://127.0.0.1:5000/docs) · [Products](http://127.0.0.1:5000/api/products) | Public reads and protected writes |
 
-Invalid input returns 400, invalid credentials or missing authentication return 401, missing sets return 404 and duplicate registrations return 409. The custom middleware adds a Server-Timing header. A route reference with live links is available at [the local docs page](http://127.0.0.1:8000/docs).
+## Project layout
 
-## Files
+- [server/](server/) contains the Express application, MongoDB models, routes, controllers, middleware and server-rendered EJS views.
+- [frontend/](frontend/) contains the shared CSS, browser JavaScript and images. Express renders the page markup from [server/views/](server/views/).
+- [react-app/](react-app/) is a Vite workspace with React Router, Context, Material UI, Axios and notistack. Express serves its build at `/react-admin/`.
+- [tests/](tests/) exercises the HTTP API and database using Node's test runner.
+- [postman_collection.json](postman_collection.json) includes session, customer JWT and administrator requests. Set local variables privately. Use a test database for the requests that change data.
 
-- [server/](server/README.md#server-structure) contains the Express app, routers, middleware, controllers and MongoDB models.
-- `frontend/` holds the HTML pages. Styles live in `frontend/css/`, vanilla JavaScript in `frontend/js/` and artwork in `frontend/images/`. The Paris banner carries over the AI-assisted artwork from Assignment 3.
-- `tests/` contains integration tests using temporary MongoDB databases. See the setup instructions before running them.
+## Design reference
+
+Adapted the web architecture of [the course e-commerce demo](https://github.com/mua22/mern-fullstack-ecommerce-boilerplate/tree/7df379c4966d3aadf08d7204303185ba0921684e/web-app). Both dashboards manage the same catalog, image uploads, featured products, categories, order status and passwords. The customer JWT endpoints are available under `/api/shop`. This submission covers the website and API. The separate Expo app and APK are outside this web assignment.
+
+The project keeps the Assignment 4 session endpoints, original product IDs and integer-cent totals. Database initialization preserves existing records. Admin credentials are generated locally.
