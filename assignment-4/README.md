@@ -26,6 +26,6 @@ Invalid input returns 400, invalid credentials or missing authentication return 
 
 ## Files
 
-- `server/` contains the catalog, authentication and order routes, configuration instructions and seed records.
-- `frontend/` contains the HTML, CSS, images and vanilla JavaScript from the BrickShop storefront. The Paris banner carries over the AI-assisted artwork from Assignment 3.
+- [server/](server/README.md#server-structure) contains the Express app, routers, middleware, controllers and MongoDB models.
+- `frontend/` holds the HTML pages. Styles live in `frontend/css/`, vanilla JavaScript in `frontend/js/` and artwork in `frontend/images/`. The Paris banner carries over the AI-assisted artwork from Assignment 3.
 - `tests/` contains integration tests using temporary MongoDB databases. See the setup instructions before running them.

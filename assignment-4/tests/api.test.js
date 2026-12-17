@@ -149,3 +149,24 @@ test("a second login replaces the current session", async () => {
   assert.equal((await post("orders", order, oldCookie)).status, 401);
   assert.equal((await post("orders", order, newCookie)).status, 201);
 });
+
+test("the store and API reference serve their stylesheets and scripts", async () => {
+  const pages = ["/", "/cart.html", "/checkout.html", "/product.html",
+    "/register.html", "/login.html", "/docs"];
+  const assets = new Set();
+  for (const path of pages) {
+    const response = await fetch(base + path);
+    assert.equal(response.status, 200, path);
+    const html = await response.text();
+    assert.match(html, /href="\/?css\/style\.css"/);
+    if (path !== "/docs") assert.match(html, /src="js\/shop\.js"/);
+    for (const match of html.matchAll(/(?:href|src)="([^"]+\.(?:css|js))"/g)) {
+      assets.add(new URL(match[1], response.url).href);
+    }
+  }
+  for (const url of assets) {
+    const asset = await fetch(url);
+    assert.equal(asset.status, 200, url);
+    assert.match(asset.headers.get("content-type"), url.endsWith(".css") ? /css/ : /javascript/);
+  }
+});
