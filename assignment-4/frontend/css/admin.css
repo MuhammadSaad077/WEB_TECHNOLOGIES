@@ -1,0 +1,11 @@
+body { background: #f3f7fd; }
+.editor, .card, .row { background: white; }
+.editor { max-width: 600px; padding-top: 10px; }
+.row { padding: 12px 20px; margin: 12px 0; border-radius: 12px; overflow-wrap: anywhere; }
+.row img { object-fit: contain; }
+.row strong { flex: 1; min-width: 150px; }
+select { width: 100%; padding: 12px; border: 1px solid #8d9bb4; border-radius: 10px; font: inherit; }
+input[type=checkbox] { width: auto; }
+.flash { margin-bottom: 20px; background: #d8f6d7; }
+@media (max-width: 767px) { header { position: static; } }
+@media (max-width: 767px) { header nav.wrap { display: flex; } }

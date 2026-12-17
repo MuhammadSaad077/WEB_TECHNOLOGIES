@@ -1,0 +1,6 @@
+{
+  "port": "NODE_SHOP_PORT",
+  "mongoURI": "NODE_SHOP_MONGO_URI",
+  "sessionSecret": "NODE_SHOP_SESSION_SECRET",
+  "jwtSecret": "NODE_SHOP_JWT_SECRET"
+}

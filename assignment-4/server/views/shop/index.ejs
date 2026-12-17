@@ -1,0 +1,24 @@
+<section class="wrap section">
+  <div class="row">
+    <h1>Shop sets</h1>
+    <form class="plain shop-search" method="get">
+      <input type="search" id="search" name="search" value="<%= search %>" placeholder="Search sets" aria-label="Search sets">
+      <button>Search</button>
+    </form>
+  </div>
+  <div id="filters">
+    <a class="button" aria-current="<%= !category %>" href="/shop">All sets</a>
+    <% for (const c of categories) { %>
+      <a class="button" aria-current="<%= category === c.slug %>" href="/shop/category/<%= c.slug %>"><%= c.name %></a>
+    <% } %>
+  </div>
+  <p id="matches"><%= total %> matching sets</p>
+  <div class="grid shop-grid">
+    <% for (const product of products) { %><%- include("../partials/product-card", { product }) %><% } %>
+  </div>
+  <div class="pages">
+    <% if (page > 1) { %><a href="?search=<%= encodeURIComponent(search) %>&page=<%= page-1 %>">← Previous</a><% } %>
+    <% if (totalPages) { %>Page <%= page %> of <%= totalPages %><% } %>
+    <% if (page < totalPages) { %><a href="?search=<%= encodeURIComponent(search) %>&page=<%= page+1 %>">Next →</a><% } %>
+  </div>
+</section>

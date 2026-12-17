@@ -1,0 +1,20 @@
+<section class="wrap section">
+  <h1>Your cart</h1>
+  <% if (!items.length) { %><p>Your cart is empty. <a href="/shop">Find a set →</a></p><% } %>
+  <% for (const { product, quantity, subtotal } of items) { %>
+    <article class="cart-row">
+      <img src="/images/<%= product.image %>" alt="">
+      <a href="/product/<%= product.slug %>"><%= product.name %></a>
+      <form class="stepper plain" method="post" action="/cart/set/<%= product.id %>">
+        <button name="quantity" value="<%= quantity-1 %>" <%= quantity===1 ? "disabled" : "" %>>−</button>
+        <output><%= quantity %></output>
+        <button name="quantity" value="<%= quantity+1 %>" <%= quantity>=999 ? "disabled" : "" %>>+</button>
+      </form>
+      <b><%= euros(subtotal) %></b>
+      <form class="plain" method="post" action="/cart/remove/<%= product.id %>"><button class="remove">Remove</button></form>
+    </article>
+  <% } %>
+  <% if (items.length) { %>
+    <div class="row total"><strong>Total <%= euros(total) %></strong><a class="button" href="/checkout">Checkout →</a></div>
+  <% } %>
+</section>

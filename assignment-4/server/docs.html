@@ -15,14 +15,23 @@
     <p><a href="/api/products">GET /api/products</a> · All products (200)</p>
     <p><a href="/api/products/paris">GET /api/products/paris</a> · One set (200 or 404)</p>
     <h2>Accounts</h2>
-    <p><a href="/register.html">POST /api/auth/register</a> · Email and password (201 or 409)</p>
-    <p><a href="/login.html">POST /api/auth/login</a> · Start a session (200 or 401)</p>
+    <p><a href="/auth/register">POST /api/auth/register</a> · Email and password (201 or 409)</p>
+    <p><a href="/auth/login">POST /api/auth/login</a> · Start a session (200 or 401)</p>
     <p><a href="/api/auth/me">GET /api/auth/me</a> · Current email or null (200)</p>
-    <p>POST /api/auth/logout · Use Sign out to end the session (204)</p>
+    <p>POST /api/auth/logout · End the API session (204)</p>
     <h2>Orders</h2>
-    <p><a href="/cart.html">POST /api/orders</a> · Checkout requires a signed-in customer.</p>
+    <p><a href="/cart">POST /api/orders</a> · Checkout requires a signed-in customer.</p>
     <p>Send items and delivery details. A saved order returns 201, order_id and total_cents.</p>
     <p>Invalid input returns 400. Sign in again for 401. A missing product returns 404.</p>
+    <h2>Collections and customer API</h2>
+    <p><a href="/api/categories">GET /api/categories</a> · <a href="/api/shop/home">GET /api/shop/home</a></p>
+    <p><a href="/api/shop/products?category=cars&amp;page=1">GET /api/shop/products?category=cars&amp;page=1</a></p>
+    <p>POST /api/shop/register or /api/shop/login returns a customer token. Send it in x-auth-token to
+    GET /api/shop/me or GET and POST /api/shop/orders.</p>
+    <h2>Administration</h2>
+    <p><a href="/admin">EJS dashboard</a> · <a href="/react-admin/">React dashboard</a></p>
+    <p>POST /api/auth returns an administrator JWT. Include it in x-auth-token when managing products,
+    categories, order status or changing your password. See postman_collection.json for request bodies.</p>
   </main>
 </body>
 </html>

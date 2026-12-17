@@ -1,34 +1,21 @@
-const form = document.querySelector("form");
-const params = new URLSearchParams(location.search);
-const fromCheckout = params.get("next") === "checkout";
-const destination = fromCheckout ? "checkout.html" : "index.html";
-const suffix = fromCheckout ? "?next=checkout" : "";
-const message = document.querySelector("#message");
-const submit = form.querySelector("button");
-
-document.querySelector("#switch").href += suffix;
-if (params.has("registered")) message.textContent = "Account created. Sign in to continue.";
-else if (fromCheckout) message.textContent = "Sign in to finish checkout. Your cart is saved.";
-
-form.addEventListener("submit", async event => {
+const accountForm = document.querySelector(".auth form");
+accountForm.addEventListener("submit", async event => {
   event.preventDefault();
-  submit.disabled = true;
+  const button = accountForm.querySelector("button");
+  button.disabled = true;
+  const fields = Object.fromEntries(new FormData(accountForm));
   try {
-    await api("auth/" + form.id, {
-      email: document.querySelector("#email").value.trim(),
-      password: document.querySelector("#password").value
-    });
-    if (form.id === "register") {
-      location.replace("login.html?registered=1" + (fromCheckout ? "&next=checkout" : ""));
+    await api("auth/" + accountForm.id, fields);
+    if (accountForm.id === "register") {
+      location.replace("/auth/login?registered=1&next=" + encodeURIComponent(fields.next));
     } else {
-      location.replace(destination);
+      location.replace(["/orders", "/checkout", "/admin"].includes(fields.next) ? fields.next : "/");
     }
   } catch (error) {
     showError(error.message);
-    submit.disabled = false;
+    button.disabled = false;
   }
 });
-
-start(() => {
-  if (userEmail) location.replace(destination);
-});
+if (new URLSearchParams(location.search).has("registered")) {
+  document.querySelector(".auth h1").after("Account created. Sign in to continue.");
+}

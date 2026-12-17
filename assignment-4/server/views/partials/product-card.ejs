@@ -1,0 +1,11 @@
+<article class="card">
+  <a href="/product/<%= product.slug %>">
+    <img src="/images/<%= product.image %>" alt="">
+    <span class="tag"><%= product.category %></span>
+    <h3><%= product.name %></h3>
+  </a>
+  <b><%= euros(product.price_cents ?? Math.round(product.price * 100)) %></b>
+  <form class="plain add" method="post" action="/cart/add/<%= product.id %>">
+    <button data-id="<%= product.id %>">Add to cart</button>
+  </form>
+</article>

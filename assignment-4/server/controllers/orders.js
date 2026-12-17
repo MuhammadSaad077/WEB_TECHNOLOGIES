@@ -1,18 +1,30 @@
-const Product = require("../models/product");
-const Order = require("../models/order");
+const Product = require("../models/Product");
+const Order = require("../models/Order");
 
 async function placeOrder(req, res) {
-  const db = req.app.locals.db;
   const { items, delivery } = req.body;
-  // Use current database prices even if the cart was saved on an earlier visit.
-  const products = await Product.findPrices(db, items.map(item => item.id));
-  if (products.length !== items.length) {
-    return res.status(404).json({ detail: "One of the products is no longer available." });
+  const sets = await Product.find({ _id: { $in: items.map(item => item.id) } });
+  if (sets.length !== items.length) {
+    return res.status(404).json({ detail: "One of the sets is no longer available." });
   }
-  const prices = new Map(products.map(p => [p._id, p.price_cents]));
-  const lines = items.map(item => ({ ...item, unit_cents: prices.get(item.id) }));
-  const receipt = await Order.create(db, req.user._id, lines, delivery);
-  res.status(201).json(receipt);
+  const byId = new Map(sets.map(p => [p.id, p]));
+  const lines = items.map(({ id, quantity }) => ({
+    id, quantity, name: byId.get(id).name, unit_cents: byId.get(id).price_cents
+  }));
+  const total = lines.reduce((sum, row) => sum + row.quantity * row.unit_cents, 0);
+  const order = await Order.create({ user_id: req.user.id, delivery, items: lines, total_cents: total });
+  if (req.shopToken) return res.status(201).json(order);
+  res.clearCookie("brickshop.cart");
+  res.status(201).json({ order_id: order.id, total_cents: total });
 }
 
-module.exports = { placeOrder };
+function allOrders() {
+  return Order.find().populate("user_id", "name email").sort("-created_at");
+}
+function updateStatus(id, status) {
+  if (!Order.schema.path("status").enumValues.includes(status)) {
+    throw Object.assign(new Error("Invalid order status."), { status: 400 });
+  }
+  return Order.findByIdAndUpdate(id, { status }, { returnDocument: "after", runValidators: true });
+}
+module.exports = { placeOrder, allOrders, updateStatus };

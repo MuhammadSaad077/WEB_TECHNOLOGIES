@@ -1,0 +1,20 @@
+<section class="auth wrap">
+  <form method="post" id="<%= mode %>">
+    <span class="tag">BrickShop account</span><h1><%= title %></h1>
+    <input type="hidden" name="next" value="<%= destination %>">
+    <% if (mode === "register") { %>
+      <label for="name">Full name</label><input name="name" id="name" required maxlength="100">
+    <% } %>
+    <label for="email">Email address</label>
+    <input type="email" id="email" name="email" autocomplete="email" maxlength="254" required>
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" minlength="8" maxlength="128" required
+        autocomplete="<%= mode === 'login' ? 'current-password' : 'new-password' %>">
+    <p>Use at least 8 characters.</p>
+    <button><%= title %></button>
+    <a id="switch" href="/auth/<%= mode === 'login' ? 'register' : 'login' %>?next=<%= encodeURIComponent(destination) %>">
+      <%= mode === 'login' ? 'New here? Create an account' : 'Already registered? Sign in' %>
+    </a>
+  </form>
+</section>
+<script defer src="/js/auth.js"></script>

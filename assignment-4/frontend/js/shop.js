@@ -1,67 +1,16 @@
-// Shared by all pages. The cart stores IDs and quantities, never customer data.
-const storageKey = "brickshop.cart.v2";
-let products = [];
-let cart = [];
-let noticeTimer;
-let userEmail = null;
-
-function money(cents) {
-  return "€" + (cents / 100).toFixed(2);
-}
-
-function unitCents(product) {
-  return Math.round(product.price * 100);
-}
-
-function findProduct(id) {
-  return products.find(product => product.id === id);
-}
-
-function readCart() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (!Array.isArray(saved)) return [];
-    return saved.filter(item => item && findProduct(item.id) &&
-      Number.isSafeInteger(item.quantity) && item.quantity > 0 && item.quantity <= 999);
-  } catch {
-    return [];
+async function api(path, body) {
+  const options = body === undefined ? {} : {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+  };
+  const response = await fetch("/api/" + path, options);
+  if (response.status === 204) return;
+  const result = await response.json();
+  if (!response.ok) {
+    const error = new Error(result.detail || "Request failed.");
+    error.status = response.status;
+    throw error;
   }
-}
-
-function updateCount() {
-  const count = cart.reduce((sum, item) => sum + item.quantity, 0);
-  document.querySelector("#count").textContent = count;
-}
-
-function saveCart() {
-  updateCount();
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(cart));
-  } catch {
-    showError("Allow browser storage to keep your cart when changing pages.");
-  }
-}
-
-function addProduct(id, quantity = 1) {
-  const existing = cart.find(item => item.id === id);
-  if ((existing?.quantity || 0) + quantity > 999) {
-    showError("The maximum quantity for a set is 999.");
-    return;
-  }
-  if (existing) existing.quantity += quantity;
-  else cart.push({ id, quantity });
-  saveCart();
-
-  const notice = document.querySelector("#notice");
-  notice.textContent = findProduct(id).name + " added to cart";
-  clearTimeout(noticeTimer);
-  noticeTimer = setTimeout(() => { notice.textContent = ""; }, 2200);
-}
-
-function cartTotal() {
-  return cart.reduce((sum, item) => {
-    return sum + unitCents(findProduct(item.id)) * item.quantity;
-  }, 0);
+  return result;
 }
 
 function showError(message) {
@@ -70,51 +19,27 @@ function showError(message) {
   error.hidden = false;
 }
 
-// All requests use the same origin. The browser manages the session cookie.
-async function api(path, body) {
-  const options = body === undefined ? {} : {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body)
-  };
-  const response = await fetch("/api/" + path, options);
-  if (response.status === 204) return;
-  const data = await response.json();
-  if (!response.ok) {
-    const error = new Error(data.detail || "Request failed.");
-    error.status = response.status;
-    throw error;
-  }
-  return data;
-}
-
-async function start(renderPage) {
+let noticeTimer;
+document.addEventListener("submit", async event => {
+  const form = event.target;
+  if (!form.matches(".add")) return;
+  event.preventDefault();
+  const button = form.querySelector("button:not([type=button])");
+  button.disabled = true;
   try {
-    const [catalog, session] = await Promise.all([api("products"), api("auth/me")]);
-    products = catalog;
-    userEmail = session.email;
-    if (userEmail) {
-      const account = document.querySelector("#account");
-      account.textContent = "Sign out";
-      account.title = userEmail;
-      account.addEventListener("click", async event => {
-        event.preventDefault();
-        try {
-          await api("auth/logout", {});
-          location.replace("index.html");
-        } catch (error) {
-          showError(error.message);
-        }
-      });
-    }
-    cart = readCart();
-    updateCount();
-    await renderPage();
-  } catch (error) {
-    document.querySelector("#matches")?.remove();
-    showError(error.message);
-  }
-}
+    const quantity = Number(new FormData(form).get("quantity") || 1);
+    const result = await fetch(form.action, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ quantity })
+    });
+    if (!result.ok) throw new Error(await result.text());
+    document.querySelector("#count").textContent = (await result.json()).count;
+    const notice = document.querySelector("#notice");
+    notice.textContent = "Added to your cart";
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => { notice.textContent = ""; }, 2200);
+  } catch (error) { showError(error.message); }
+  finally { button.disabled = false; }
+});
 
 window.addEventListener("pageshow", event => {
   if (event.persisted) location.reload();

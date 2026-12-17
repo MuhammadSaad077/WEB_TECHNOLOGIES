@@ -1,92 +1,41 @@
-function productCard(product) {
-  const link = "product.html?id=" + product.id;
-  return `
-    <article class="card">
-      <a href="${link}">
-        <img src="images/${product.image}" alt="">
-        <span class="tag">${product.category}</span>
-        <h3>${product.name}</h3>
-      </a>
-      <b>${money(unitCents(product))}</b>
-      <button data-id="${product.id}" aria-label="Add ${product.name} to cart">Add to Cart</button>
-    </article>`;
-}
-
-function showCatalog() {
+// EJS supplies the initial cards. Search the whole catalog without a page reload.
+async function searchCatalog() {
   const grid = document.querySelector("#catalog");
+  const initial = [...grid.children];
   const search = document.querySelector("#search");
-  const filters = document.querySelector("#filters");
-  const categories = ["All sets", ...new Set(products.map(product => product.category))];
-  let selected = "All sets";
-
+  const products = await api("products");
   function refresh() {
     const term = search.value.trim().toLowerCase();
-    const matches = products.filter(product =>
-      (selected === "All sets" || selected === product.category) &&
-      product.name.toLowerCase().includes(term)
-    );
-    grid.innerHTML = matches.map(productCard).join("");
-    document.querySelector("#matches").textContent = matches.length
-      ? matches.length + (matches.length === 1 ? " set" : " sets")
-      : "No matches. Try a different name or category.";
-    for (const button of filters.children) {
-      button.setAttribute("aria-pressed", String(button.textContent === selected));
-    }
-  }
-
-  for (const category of categories) {
-    const button = document.createElement("button");
-    button.textContent = category;
-    button.addEventListener("click", () => {
-      selected = category;
-      refresh();
-    });
-    filters.append(button);
+    const matches = products.filter(p => p.name.toLowerCase().includes(term));
+    grid.replaceChildren(...(term ? matches.map(card) : initial));
+    document.querySelector("#matches").textContent = term ? matches.length + " matching sets" : "";
   }
   search.addEventListener("input", refresh);
-  grid.addEventListener("click", event => {
-    const button = event.target.closest("button[data-id]");
-    if (button) addProduct(button.dataset.id);
-  });
-  document.querySelector(".explore").addEventListener("click", () => {
-    selected = "All sets";
-    search.value = "";
-    refresh();
-  });
   refresh();
 }
 
-async function showDetail() {
-  const id = new URLSearchParams(location.search).get("id") || "paris";
-  const product = await api("products/" + encodeURIComponent(id));
-  document.title = product.name + " | BrickShop";
-  const detail = document.querySelector("#detail");
-  detail.innerHTML = `
-    <img src="images/${product.image}" alt="${product.name}">
-    <div>
-      <span class="tag">${product.category}</span>
-      <h1>${product.name}</h1>
-      <b>${money(unitCents(product))}</b>
-      <p>${product.description}</p>
-      <div class="stepper">
-        <button id="less" aria-label="Decrease quantity" disabled>−</button>
-        <output id="qty">1</output>
-        <button id="more" aria-label="Increase quantity">+</button>
-      </div>
-      <button id="add">Add to Cart</button>
-    </div>`;
-
-  let quantity = 1;
-  const less = document.querySelector("#less");
-  function step(change) {
-    quantity = Math.min(999, Math.max(1, quantity + change));
-    document.querySelector("#more").disabled = quantity === 999;
-    less.disabled = quantity === 1;
-    document.querySelector("#qty").textContent = quantity;
-  }
-  less.addEventListener("click", () => step(-1));
-  document.querySelector("#more").addEventListener("click", () => step(1));
-  document.querySelector("#add").addEventListener("click", () => addProduct(id, quantity));
+function card(product) {
+  const article = document.createElement("article");
+  article.className = "card";
+  article.innerHTML = '<a><img alt=""><span class="tag"></span><h3></h3></a>' +
+    '<b></b><form method="post" class="plain add"><button>Add to cart</button></form>';
+  article.querySelector("a").href = "/product/" + encodeURIComponent(product.slug);
+  article.querySelector("img").src = "/images/" + product.image;
+  article.querySelector("span").textContent = product.category;
+  article.querySelector("h3").textContent = product.name;
+  article.querySelector("b").textContent = "€" + product.price.toFixed(2);
+  article.querySelector("form").action = "/cart/add/" + encodeURIComponent(product.id);
+  return article;
 }
 
-start(document.querySelector("#catalog") ? showCatalog : showDetail);
+async function productDetail() {
+  const qty = document.querySelector("#qty");
+  document.querySelector("#less").onclick = () => qty.stepDown();
+  document.querySelector("#more").onclick = () => qty.stepUp();
+  const id = document.querySelector(".detail").dataset.product;
+  const product = await api("products/" + encodeURIComponent(id));
+  document.querySelector("#price").textContent = "€" + product.price.toFixed(2);
+}
+
+const load = document.querySelector("#catalog") ? searchCatalog : productDetail;
+load().catch(error => showError(error.message));

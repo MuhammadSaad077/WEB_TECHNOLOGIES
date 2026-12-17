@@ -1,0 +1,13 @@
+<p><%= order.user_id?.email %> · <%= order.delivery.name %> · <%= order.delivery.phone %></p>
+<p><%= order.delivery.address %> <%= order.delivery.city %> <%= order.delivery.zip %></p>
+<% for (const item of order.items) { %>
+  <article class="row"><strong><%= item.name || item.id %> × <%= item.quantity %></strong>
+    <span><%= euros(item.unit_cents * item.quantity) %></span></article>
+<% } %>
+<p>Total <b><%= euros(order.total_cents) %></b></p>
+<form class="editor" method="post" action="/admin/orders/<%= order.id %>/status">
+  <label>Status<select name="status"><% for (const s of ["pending", "shipped", "delivered", "cancelled"]) { %>
+    <option <%= order.status===s ? 'selected' : '' %>><%= s %></option>
+  <% } %></select></label>
+  <button>Update status</button>
+</form>

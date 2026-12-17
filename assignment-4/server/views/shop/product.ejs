@@ -1,0 +1,19 @@
+<section class="wrap section">
+  <a href="/shop">← All sets</a>
+  <div class="detail" data-product="<%= product.id %>">
+    <img src="/images/<%= product.image %>" alt="<%= product.name %>">
+    <div><span class="tag"><%= product.category %></span>
+      <h1><%= product.name %></h1><b id="price"><%= euros(product.price_cents) %></b>
+      <p><%= product.description %></p>
+      <form class="plain add" method="post" action="/cart/add/<%= product.id %>">
+        <div class="stepper">
+          <button type="button" id="less" aria-label="Decrease quantity">−</button>
+          <input type="number" name="quantity" id="qty" min="1" max="999" value="1" aria-label="Quantity" required>
+          <button type="button" id="more" aria-label="Increase quantity">+</button>
+        </div>
+        <button id="add">Add to cart</button>
+      </form>
+    </div>
+  </div>
+</section>
+<script defer src="/js/catalog.js"></script>

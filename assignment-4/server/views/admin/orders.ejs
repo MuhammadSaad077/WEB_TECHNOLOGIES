@@ -1,0 +1,8 @@
+<% if (!orders.length) { %><p>No orders yet.</p><% } %>
+<% for (const order of orders) { %>
+  <article class="row">
+    <a href="/admin/orders/<%= order.id %>"><%= order.id.slice(-8) %></a>
+    <span><%= order.user_id?.email %></span><b><%= euros(order.total_cents) %></b>
+    <span><%= order.status %></span><a href="/admin/orders/<%= order.id %>">Details →</a>
+  </article>
+<% } %>

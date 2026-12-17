@@ -1,0 +1,8 @@
+<div class="grid">
+  <% for (const [label,count] of Object.entries({ Products: products, Categories: categories.length, Orders: orders, Accounts: users })) { %>
+    <article class="card"><span class="tag"><%= label %></span><h1><%= count %></h1>
+      <% if (label !== "Accounts") { %><a href="/admin/<%= label.toLowerCase() %>">Manage →</a><% } %>
+    </article>
+  <% } %>
+</div>
+<p><a class="button" href="/admin/products/new">Add product</a> <a class="explore" href="/">Go to store</a></p>

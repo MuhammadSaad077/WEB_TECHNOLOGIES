@@ -1,0 +1,12 @@
+<form class="editor" method="post" action="/admin/categories">
+  <label>Category name<input name="name" maxlength="50" required></label>
+  <label>Description<input name="description" maxlength="500"></label>
+  <button>Add category</button>
+</form>
+<% for (const c of categories) { %>
+  <article class="row"><strong><%= c.name %></strong><span><%= c.description %></span>
+    <form class="plain" method="post" action="/admin/categories/delete/<%= encodeURIComponent(c.id) %>" onsubmit="return confirm('Remove this category?')">
+      <button class="remove">Delete</button>
+    </form>
+  </article>
+<% } %>

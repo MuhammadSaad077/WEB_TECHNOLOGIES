@@ -1,0 +1,10 @@
+<section class="wrap section"><h1>My orders</h1>
+  <% if (!orders.length) { %><p>No orders yet. <a href="/shop">Shop sets</a></p><% } %>
+  <% for (const order of orders) { %>
+    <article class="receipt">
+      <div class="row"><strong>Order <%= order.id.slice(-8) %></strong><b><%= order.status %></b></div>
+      <% for (const line of order.items) { %><p><%= line.name || line.id %> × <%= line.quantity %></p><% } %>
+      <b><%= euros(order.total_cents) %></b>
+    </article>
+  <% } %>
+</section>

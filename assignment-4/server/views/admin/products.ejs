@@ -1,0 +1,12 @@
+<a class="button" href="/admin/products/new">Add product</a>
+<% for (const p of sets) { %>
+  <article class="row">
+    <img width="70" height="70" src="/images/<%= p.image %>" alt="">
+    <strong><%= p.name %></strong><span><%= p.category %> <%= p.featured ? "★" : "" %></span>
+    <b><%= euros(p.price_cents) %></b>
+    <a href="/admin/products/edit/<%= p.id %>">Edit</a>
+    <form class="plain" method="post" action="/admin/products/delete/<%= p.id %>" onsubmit="return confirm('Remove this product?')">
+      <button class="remove">Delete</button>
+    </form>
+  </article>
+<% } %>
