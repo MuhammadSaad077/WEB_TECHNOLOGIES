@@ -1,5 +1,16 @@
-const orders = require("express").Router();
-const { requireUser, emailPattern } = require("./auth");
+const emailPattern = /^[^\s@.]+(?:\.[^\s@.]+)*@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}$/i;
+
+function credentials(req, res, next) {
+  const { email, password } = req.body || {};
+  if (typeof email !== "string" || email.length > 254 || !emailPattern.test(email.trim()) ||
+      typeof password !== "string" || !password.trim() || password.length < 8 ||
+      password.length > 128) {
+    return res.status(400).json({ detail: "Use a valid email and an 8–128 character password." });
+  }
+  req.body.email = email.trim().toLowerCase();
+  next();
+}
+
 const phonePattern = /^(0|\+92[ -]?)3[0-9]{2}[ -]?[0-9]{7}$/;
 
 function hasFields(value, fields) {
@@ -24,7 +35,7 @@ function validDelivery(info) {
   return emailPattern.test(info.email) && phonePattern.test(info.phone);
 }
 
-orders.post("/", requireUser, async (req, res) => {
+function validateOrder(req, res, next) {
   const { items, delivery } = req.body || {};
   if (!hasFields(req.body, ["items", "delivery"]) || !Array.isArray(items) ||
       items.length < 1 || items.length > 100 || !items.every(validItem) ||
@@ -35,22 +46,7 @@ orders.post("/", requireUser, async (req, res) => {
   if (new Set(ids).size !== ids.length) {
     return res.status(400).json({ detail: "Combine duplicate items into one quantity." });
   }
+  next();
+}
 
-  // Accept only IDs and quantities. Read prices from MongoDB in one query.
-  const db = req.app.locals.db;
-  const products = await db.collection("products").find({ _id: { $in: ids } }).toArray();
-  if (products.length !== ids.length) {
-    return res.status(404).json({ detail: "One of the products is no longer available." });
-  }
-  const prices = new Map(products.map(p => [p._id, p.price_cents]));
-  const lines = items.map(item => ({ ...item, unit_cents: prices.get(item.id) }));
-  const total = lines.reduce((sum, row) => sum + row.quantity * row.unit_cents, 0);
-
-  const result = await db.collection("orders").insertOne({
-    user_id: req.user._id, items: lines, total_cents: total,
-    currency: "EUR", delivery, created_at: new Date()
-  });
-  res.status(201).json({ order_id: result.insertedId.toString(), total_cents: total });
-});
-
-module.exports = orders;
+module.exports = { credentials, validateOrder };

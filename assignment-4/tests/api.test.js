@@ -3,8 +3,8 @@ const assert = require("node:assert/strict");
 const { once } = require("node:events");
 const { randomUUID } = require("node:crypto");
 const { ObjectId } = require("mongodb");
-const createApp = require("../server");
-const connect = require("../server/database");
+const createApp = require("../server/app");
+const connect = require("../server/config/database");
 
 const user = { email: "student@example.com", password: "practice-only" };
 const order = {
@@ -125,4 +125,27 @@ test("rejects invalid carts, extra fields, bad delivery details and missing sets
   const items = [{ ...item, id: "missing" }];
   assert.equal((await post("orders", { ...order, items }, cookie)).status, 404);
   assert.equal(await db.collection("orders").countDocuments(), 0);
+});
+
+test("guards checkout before validating the cart and handles API errors as JSON", async () => {
+  assert.equal((await post("orders", {})).status, 401);
+  const unknown = await fetch(base + "/api/missing");
+  assert.equal(unknown.status, 404);
+  assert.deepEqual(await unknown.json(), { detail: "Unknown API route." });
+  const malformed = await fetch(base + "/api/auth/login", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: "{"
+  });
+  assert.equal(malformed.status, 400);
+  assert.deepEqual(await malformed.json(), { detail: "Invalid request." });
+  assert.match(malformed.headers.get("server-timing"), /app;dur=/);
+});
+
+test("a second login replaces the current session", async () => {
+  const oldCookie = await signIn();
+  const login = await post("auth/login", user, oldCookie);
+  assert.equal(login.status, 200);
+  const newCookie = login.headers.get("set-cookie").split(";")[0];
+  assert.notEqual(newCookie, oldCookie);
+  assert.equal((await post("orders", order, oldCookie)).status, 401);
+  assert.equal((await post("orders", order, newCookie)).status, 201);
 });

@@ -30,3 +30,20 @@ Local defaults require no configuration file. For overrides, copy .env.example t
 ## Tests
 
 Run `npm test` from assignment-4. The tests use the Node test runner, a temporary HTTP port and a random brickshop_test_ database. They drop that test database on completion. Use a local instance with permission to create and drop temporary databases. To use a custom test server, export MONGODB_URI in the test terminal. Tests do not read .env or use MONGODB_DB.
+
+## Server structure
+
+| Location | Responsibility |
+| --- | --- |
+| [index.js](index.js) | Load settings, connect to MongoDB, start the HTTP listener and handle shutdown. |
+| [app.js](app.js) | Create the Express app, mount middleware and routers, and serve the storefront and API reference. |
+| [config/database.js](config/database.js) | Open the MongoDB connection and initialize collections through the models. |
+| [data/products.js](data/products.js) | Supply initial product records for missing IDs. |
+| [routes/](routes/) | Match HTTP methods and paths to middleware and controllers. |
+| [middleware/](middleware/) | Measure request time, check sessions, validate input and handle errors. |
+| [controllers/](controllers/) | Handle catalog, account and checkout requests and send HTTP responses. |
+| [models/](models/) | Read and write products, users, sessions and orders with the MongoDB driver. |
+
+### Example request
+
+For `POST /api/orders`, [the orders router](routes/orders.js) runs the session lookup and sign-in check before validating the cart and delivery details. [The controller](controllers/orders.js) gets current prices from [the product model](models/product.js). [The order model](models/order.js) calculates the total in cents and records the signed-in user's ID. The controller returns HTTP 201 with the order ID and total.
