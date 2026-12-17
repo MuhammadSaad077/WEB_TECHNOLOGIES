@@ -1,5 +1,5 @@
 const { MongoClient } = require("mongodb");
-const catalog = require("../data/products");
+const catalog = require("../data/seed");
 const Product = require("../models/product");
 const User = require("../models/user");
 const Session = require("../models/session");

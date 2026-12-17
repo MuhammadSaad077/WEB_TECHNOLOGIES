@@ -38,7 +38,7 @@ Run `npm test` from assignment-4. The tests use the Node test runner, a temporar
 | [index.js](index.js) | Load settings, connect to MongoDB, start the HTTP listener and handle shutdown. |
 | [app.js](app.js) | Create the Express app, mount middleware and routers, and serve the storefront and API reference. |
 | [config/database.js](config/database.js) | Open the MongoDB connection and initialize collections through the models. |
-| [data/products.js](data/products.js) | Supply initial product records for missing IDs. |
+| [data/seed.js](data/seed.js) | Supply initial product records for missing IDs. |
 | [routes/](routes/) | Match HTTP methods and paths to middleware and controllers. |
 | [middleware/](middleware/) | Measure request time, check sessions, validate input and handle errors. |
 | [controllers/](controllers/) | Handle catalog, account and checkout requests and send HTTP responses. |
