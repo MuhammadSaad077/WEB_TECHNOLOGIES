@@ -1,51 +1,38 @@
-const jwt = require("jsonwebtoken");
+const bcrypt = require("bcryptjs");
 const User = require("../models/User");
-const { jwtSecret } = require("../config/settings");
 
-function profile(user) {
-  return { id: user.id, name: user.name, email: user.email, role: user.role };
+async function register(req, res) {
+  const { email, password } = req.body;
+  if (bcrypt.truncates(password)) {
+    return res.status(400).json({ detail: "Use a password of at most 72 bytes." });
+  }
+  const password_hash = await bcrypt.hash(password, 12);
+  await User.create({ email, password_hash });
+  res.status(201).json({ email });
 }
 
-async function register({ name, email, password }) {
-  const user = new User({ name: typeof name === "string" ? name : email.split("@")[0], email });
-  await user.setPassword(password);
-  return user.save();
-}
-
-async function verify({ email, password }) {
+async function login(req, res, next) {
+  const { email, password } = req.body;
   const user = await User.findOne({ email }).select("+password_hash");
   if (!user || !await user.matches(password)) {
-    throw Object.assign(new Error("Incorrect email or password."), { status: 401 });
+    return res.status(401).json({ detail: "Incorrect email or password." });
   }
-  return user;
-}
-
-function token(user) {
-  return jwt.sign({ user: { id: user.id, role: user.role, version: user.version } },
-    jwtSecret, { expiresIn: "10h" });
-}
-
-async function changePassword(user, { currentPassword, newPassword }) {
-  if (typeof currentPassword !== "string" || typeof newPassword !== "string" ||
-      newPassword.trim().length < 8 || newPassword === currentPassword) {
-    throw Object.assign(new Error("Choose a different password with at least 8 characters."), { status: 400 });
-  }
-  const account = await verify({ email: user.email, password: currentPassword });
-  await account.setPassword(newPassword);
-  account.version += 1;
-  await account.save();
-  return account.version;
-}
-
-function startSession(req, user) {
-  return new Promise((resolve, reject) => {
-    req.session.regenerate(error => {
-      if (error) return reject(error);
-      req.session.userId = user.id;
-      req.session.version = user.version;
-      resolve();
-    });
+  req.session.regenerate(error => {
+    if (error) return next(error);
+    req.session.userId = user.id;
+    res.json({ email: user.email });
   });
 }
 
-module.exports = { profile, register, verify, token, changePassword, startSession };
+function me(req, res) {
+  res.json({ email: req.user?.email ?? null });
+}
+
+function logout(req, res, next) {
+  req.session.destroy(error => {
+    if (error) return next(error);
+    res.clearCookie("brickshop.sid").status(204).end();
+  });
+}
+
+module.exports = { register, login, me, logout };

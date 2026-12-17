@@ -1,58 +1,36 @@
 # BrickShop server
 
-Run commands in `assignment-4/` with Node.js 24 and MongoDB Community running. Compass is an optional database viewer.
+Start MongoDB Community Server. Use Node.js 24. In the assignment-4 directory run `npm ci` once, then `npm start`. On Windows, use `npm.cmd ci` and `npm.cmd start` if PowerShell blocks npm.ps1. Stop the process with Ctrl+C.
 
-## Setup
+The default website is http://127.0.0.1:5000/. The default database is brickshop_a4 at mongodb://127.0.0.1:27017. [config/database.js](config/database.js) connects before the server listens and adds only missing products from [data/seed.js](data/seed.js). Restarting preserves existing prices, accounts and orders.
 
-```sh
-npm ci
-npm run admin -- manager@example.com
-npm start
-```
+## Optional settings
 
-Use an unused email for the optional admin command. Save the generated password. Once created, the same account works for both panels. A server restart only needs `npm start`. The default URL is http://127.0.0.1:5000/. Use the URL printed by the terminal if you have an existing port override. Open the Express URL directly. EJS requires the server.
+The defaults work without a .env file. To override settings, use environment variables or copy .env.example to .env in assignment-4 if you do not already have one.
 
-## Configuration and data
-
-[config/default.json](config/default.json) provides local defaults. The config package reads [environment mappings](config/custom-environment-variables.json). An optional `.env` belongs alongside package.json. Copy .env.example only for a new setup. Keep any existing settings.
-
-| Setting | Meaning |
+| Variable | Purpose |
 | --- | --- |
-| NODE_SHOP_MONGO_URI | Full MongoDB URI including database. Default mongodb://127.0.0.1:27017/brickshop_a4 |
-| NODE_SHOP_PORT | Port 5000 by default |
-| NODE_SHOP_SESSION_SECRET | Session and signed cart cookie secret |
-| NODE_SHOP_JWT_SECRET | Separate JWT signing secret |
-| COOKIE_SECURE | 0 for local HTTP and 1 for HTTPS |
+| NODE_SHOP_PORT | Local port, default 5000 |
+| NODE_SHOP_MONGO_URI | MongoDB connection URI including database name |
+| NODE_SHOP_SESSION_SECRET | Private random secret for signing session cookies. The local default changes at restart. |
+| COOKIE_SECURE | Use 0 for local HTTP and 1 for HTTPS |
 
-The new port and URI settings take precedence over legacy PORT, MONGODB_URI and MONGODB_DB. Leave the new settings unset to use the old ones. To change the port in PowerShell, use `$env:NODE_SHOP_PORT="5001"` before starting.
+Existing PORT, MONGODB_URI and MONGODB_DB settings still work. The NODE_SHOP variables take precedence. If the port is occupied, set `$env:NODE_SHOP_PORT="5001"` in PowerShell before starting. Keep .env private.
 
-Local secrets are random on each start unless supplied. Set two separate long random values to keep cookies and JWTs valid between restarts. Generate each with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Never commit real secrets. Run this coursework locally.
+## HTTP API
 
-The first connection creates category records and slugs for old sets, initializes featured flags and inserts missing sets. Existing users, prices and orders are retained. Old Argon2 accounts can sign in. New passwords use bcrypt. Sign in again after upgrading. The new cart uses a signed HttpOnly cookie, so add items from any earlier localStorage cart again. Deliberately deleted sets stay deleted after restarting. Run `npm run seed` to restore missing seed items. Uploads stay in frontend/images/uploads on the local machine.
+| Method and path | Purpose | Success |
+| --- | --- | --- |
+| GET /api/products | Read all products from MongoDB | 200 |
+| GET /api/products/:id | Read one product by ID | 200 |
+| POST /api/auth/register | Save a unique email and bcrypt password hash | 201 |
+| POST /api/auth/login | Verify credentials and start a session | 200 |
+| POST /api/orders | Save the authenticated user's cart and delivery details | 201 |
+| GET /api/auth/me | Show the current email or null in the storefront | 200 |
+| POST /api/auth/logout | Destroy the session and clear its cookie | 204 |
 
-## Request flow
+Invalid requests return 400, failed authentication returns 401, unknown products return 404 and duplicate registration returns 409. The API middleware logs requests and sets Server-Timing. Express stores sessions in MongoDB and sends an HttpOnly cookie. Older Argon2 accounts can still sign in. Orders contain the authenticated user ID and prices in integer cents.
 
-[server.js](server.js) connects to MongoDB before listening. [app.js](app.js) configures Express, parsers, sessions, static files and routes. [middlewares/](middlewares/) handles timing, logs, authentication, validation, uploads and errors. [controllers/](controllers/) shares catalog and order operations between [routes/](routes/). [models/](models/) defines Mongoose relationships for users, categories, products and orders.
+## Tests
 
-The storefront loads EJS views, then fetches products, login and checkout data. Express sessions use MongoDB web_sessions with an eight-hour cookie. The React panel sends an admin JWT in x-auth-token. It stores the token in localStorage and removes it at sign-out. JWTs expire in ten hours. Changing an admin password invalidates older tokens. Customer and admin permissions are checked on the server.
-
-| Request | Result |
-| --- | --- |
-| GET /api/products and /api/products/:id | All products or one product, with prices in euros |
-| POST /api/auth/register and /api/auth/login | Create account (201) and start session (200) |
-| GET /api/auth/me and POST /api/auth/logout | Current email or null, then sign out (204) |
-| POST /api/orders | Session required. Accept IDs, quantities and delivery details. Look up current prices and return 201 with order_id and total_cents |
-| POST /api/auth | Admin JWT |
-| POST /api/auth/change-password | Change current admin password |
-| GET /api/categories | Collection list |
-| POST, PUT, DELETE /api/products | Admin creates on the collection or modifies /:id. Image uploads accept PNG, WebP and JPEG up to 2 MB |
-| POST /api/categories and DELETE /api/categories/:id | Admin category operations |
-| GET /api/orders and /api/orders/:id | Admin order list and details |
-| PUT /api/orders/:id/status | Admin sets pending, shipped, delivered or cancelled |
-| /api/shop | Customer register, login, me, home, product search, detail and order history with JWT |
-
-## Development and tests
-
-Use `npm run dev` for nodemon. Use `npm run dev -w react-app` in another terminal for Vite live reload. Its proxy defaults to port 5000. Set NODE_SHOP_PORT in that terminal for a custom backend port. Use `npm run build` to rebuild React manually.
-
-Run `npm test` with a local MongoDB server. Tests use a random brickshop_test_ database, drop it on completion and ignore .env. Avoid exporting a remote database URI in the test shell. The integration suite checks authentication, role restrictions, order ownership and pricing, password changes, old hashes, migration, reseeding and rendered pages.
+Use `npm test` with local MongoDB running. The suite creates and drops a temporary brickshop_test_ database. Tests ignore .env. Use a local database URI in the test terminal.

@@ -19,6 +19,5 @@ module.exports = {
   dbName: process.env.NODE_SHOP_MONGO_URI ? undefined : process.env.MONGODB_DB,
   port: Number(process.env.NODE_SHOP_PORT || process.env.PORT || config.get("port")),
   sessionSecret: secret("sessionSecret"),
-  jwtSecret: secret("jwtSecret"),
   secure: process.env.COOKIE_SECURE === "1"
 };

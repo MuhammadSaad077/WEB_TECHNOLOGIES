@@ -65,7 +65,6 @@ async function signIn() {
 
 test("serves the store and reads product prices from MongoDB", async () => {
   assert.equal((await fetch(base)).status, 200);
-  assert.equal((await fetch(base + "/docs")).status, 200);
   const response = await fetch(base + "/api/products");
   assert.equal(response.status, 200);
   assert.match(response.headers.get("server-timing"), /app;dur=/);
@@ -163,71 +162,24 @@ test("a second login replaces the current session", async () => {
   assert.equal((await post("orders", order, newCookie)).status, 201);
 });
 
-test("serves EJS pages, assets, category links and pagination", async () => {
-  for (const path of ["/", "/cart", "/shop", "/shop?page=2", "/shop/category/cars",
-    "/product/eiffel-tower", "/auth/register", "/auth/login", "/docs"]) {
-    const response = await fetch(base + path);
-    const html = await response.text();
-    assert.equal(response.status, 200, path);
-    if (path === "/") assert.match(html, /shop\/category\/cars/);
-    if (path === "/shop") assert.match(html, /Page 1 of 2/);
-    for (const [, url] of html.matchAll(/(?:href|src)="([^"]+\.(?:css|js|webp|jpg))"/g)) {
-      assert.equal((await fetch(new URL(url, base))).status, 200, url);
+test("serves the HTML storefront and all linked scripts and styles", async () => {
+  const assets = new Set();
+  for (const path of ["/", "/cart.html", "/checkout.html", "/product.html", "/register.html", "/login.html"]) {
+    const page = await fetch(base + path);
+    assert.equal(page.status, 200, path);
+    const html = await page.text();
+    assert.match(html, /src="js\/shop\.js"/);
+    for (const [, url] of html.matchAll(/(?:src|href)="([^"]+\.(?:css|js))"/g)) {
+      assets.add(new URL(url, page.url).href);
     }
   }
-  assert.equal((await fetch(base + "/admin", { redirect: "manual" })).status, 302);
+  for (const url of assets) assert.equal((await fetch(url)).status, 200, url);
 });
 
-async function request(path, method, body, token) {
-  return fetch(base + "/api/" + path, {
-    method, headers: { "Content-Type": "application/json", "x-auth-token": token || "" },
-    body: JSON.stringify(body)
-  });
-}
-
-test("customer JWT can place and view own orders but cannot administer the store", async () => {
-  const registration = await post("shop/register", { ...user, name: "Customer", role: "admin" });
-  const { token, user: profile } = await registration.json();
-  assert.equal(profile.role, "user");
-  assert.equal((await request("orders", "GET", undefined, token)).status, 403);
-  assert.equal((await request("products", "POST", {}, token)).status, 403);
-  assert.equal((await post("auth", user)).status, 403);
-  const result = await request("shop/orders", "POST", {
-    items: [{ productId: "paris", quantity: 2 }],
-    shippingInfo: { address: "Sample street", city: "Lahore", zip: "54000" }
-  }, token);
-  assert.equal(result.status, 201);
-  assert.equal((await result.json()).total_cents, 125998);
-  const other = await post("shop/register", { ...user, email: "other@example.com" });
-  assert.deepEqual(await (await request("shop/orders", "GET", undefined, (await other.json()).token)).json(), []);
-  assert.equal((await (await request("shop/orders", "GET", undefined, token)).json()).length, 1);
-  const search = await fetch(base + "/api/shop/products?category=cars&search=chiron");
-  assert.equal((await search.json()).total, 1);
-});
-
-test("admin manages products, categories and order status and can rotate credentials", async () => {
-  const cookie = await signIn();
-  const orderId = (await (await post("orders", order, cookie)).json()).order_id;
-  assert.equal((await fetch(base + "/admin", { headers: { cookie } })).status, 403);
-  await db.collection("users").updateOne({ email: user.email }, { $set: { role: "admin" } });
-  const { token } = await (await post("auth", user)).json();
-  assert.ok(token);
-  const send = (path, method, body) => request(path, method, body, token);
-  assert.equal((await send("categories", "POST", { name: "New" })).status, 201);
-  const body = { name: "Test Set", category: "New", price: "12.99", description: "Demo", featured: true };
-  const response = await send("products", "POST", body);
-  assert.equal(response.status, 201);
-  const { id } = await response.json();
-  assert.equal((await send("categories/New", "DELETE")).status, 400);
-  assert.equal((await send("products/" + id, "PUT", { price: 5 })).status, 200);
-  assert.equal((await send("products/" + id, "DELETE")).status, 204);
-  assert.equal((await send("categories/New", "DELETE")).status, 204);
-  assert.equal((await send("orders/" + orderId + "/status", "PUT", { status: "shipped" })).status, 200);
-  assert.equal((await (await send("orders/" + orderId, "GET")).json()).status, "shipped");
-  assert.equal((await send("auth/change-password", "POST", {
-    currentPassword: user.password, newPassword: "different-sample"
-  })).status, 200);
-  assert.equal((await send("orders", "GET")).status, 401);
+test("the public product catalog is read-only", async () => {
+  assert.equal((await post("products", { price: 1 })).status, 404);
+  assert.equal((await fetch(base + "/api/products/paris", { method: "DELETE" })).status, 404);
+  assert.equal(await db.collection("products").countDocuments(), 8);
 });
 
 test("legacy accounts still work and reseeding preserves saved data", async () => {

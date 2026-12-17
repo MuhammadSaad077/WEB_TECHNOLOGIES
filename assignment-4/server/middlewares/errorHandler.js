@@ -4,8 +4,8 @@ module.exports = function errorHandler(error, req, res, next) {
   let detail = status === 500 ? "Could not process the request." : error.message;
   if (error.code === 11000) {
     status = 409;
-    detail = "This email, name or slug is already in use.";
-  } else if (["ValidationError", "CastError", "MulterError"].includes(error.name) || error.type) {
+    detail = "Email already registered. Sign in instead.";
+  } else if (["ValidationError", "CastError"].includes(error.name) || error.type) {
     status = error.status || 400;
     detail = "Invalid request.";
   } else if (error.name.startsWith("Mongo")) {

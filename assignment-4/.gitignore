@@ -5,6 +5,6 @@ node_modules/
 *.log
 .venv/
 __pycache__/
-react-app/dist/
 frontend/images/uploads/
 server/config/local*.json
+dist/

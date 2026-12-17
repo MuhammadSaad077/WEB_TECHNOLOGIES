@@ -49,4 +49,4 @@ function validateOrder(req, res, next) {
   next();
 }
 
-module.exports = { credentials, validateOrder, validItem };
+module.exports = { credentials, validateOrder };

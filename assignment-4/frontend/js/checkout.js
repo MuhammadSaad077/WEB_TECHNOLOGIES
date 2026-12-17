@@ -21,6 +21,28 @@ function validate(field) {
   return !message;
 }
 
+function showCheckout() {
+  if (cart.length && !userEmail) {
+    location.replace("login.html?next=checkout");
+    return;
+  }
+  document.querySelector("#email").value = userEmail || "";
+  checkout.hidden = !cart.length;
+  if (!cart.length) {
+    success.textContent = "Your cart is empty. Choose a set before checkout.";
+    return;
+  }
+  const lines = cart.map(item => {
+    const product = findProduct(item.id);
+    return `<p class="row"><span>${escapeHTML(product.name)} × ${item.quantity}</span>
+            <b>${money(unitCents(product) * item.quantity)}</b></p>`;
+  });
+  document.querySelector("#summary").innerHTML = `
+    <h2>Order summary</h2>
+    ${lines.join("")}
+    <p class="row total"><b>Total</b><b>${money(cartTotal())}</b></p>`;
+}
+
 const fields = Array.from(form.querySelectorAll("[required]"));
 for (const field of fields) {
   field.addEventListener("blur", () => validate(field));
@@ -36,10 +58,15 @@ form.addEventListener("submit", async event => {
     invalid[0].focus();
     return;
   }
-  const cart = Array.from(document.querySelectorAll("#summary [data-id]"), row => ({
-    id: row.dataset.id, quantity: Number(row.dataset.quantity)
-  }));
   if (!cart.length) return;
+  const current = readCart();
+  if (JSON.stringify(current) !== JSON.stringify(cart)) {
+    cart = current;
+    updateCount();
+    showCheckout();
+    if (cart.length) success.textContent = "Your cart changed. Check the new total before continuing.";
+    return;
+  }
   const submit = form.querySelector("button");
   submit.disabled = true;
   const delivery = Object.fromEntries(fields.map(field => [field.id, field.value.trim()]));
@@ -47,14 +74,17 @@ form.addEventListener("submit", async event => {
     const result = await api("orders", { items: cart, delivery });
     checkout.hidden = true;
     success.textContent = "Order saved. Reference " + result.order_id +
-      " · Total " + "€" + (result.total_cents / 100).toFixed(2);
+      " · Total " + money(result.total_cents);
     form.reset();
-    document.querySelector("#count").textContent = "0";
+    cart = [];
+    saveCart();
     document.querySelector("#error").hidden = true;
   } catch (error) {
-    if (error.status === 401) location.replace("/auth/login?next=/checkout");
+    if (error.status === 401) location.replace("login.html?next=checkout");
     else showError(error.message);
   } finally {
     submit.disabled = false;
   }
 });
+
+start(showCheckout);
