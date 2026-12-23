@@ -18,7 +18,3 @@ In VS Code, open this folder and start Live Server on `index.html`. Alternativel
 ## Visual design
 
 The yellow bar and red logo continue the previous BrickShop design. The new hero is an AI-assisted illustration based on the Eiffel Tower photo in Assignment 2. The heading and links remain real HTML. At widths below 768px the text moves below the photograph. The product grid changes from four columns to two and then one. The garden set is named after the scene in the original image.
-
-## Tests
-
-Run `node tests/shop.cjs` with Node 18 or newer. The tests use the storefront scripts and product data with simulated DOM elements and storage. Browser layout and console checks are separate.

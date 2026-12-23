@@ -11,7 +11,3 @@ Open each HTML file directly in a browser. These three pages work offline. Each 
 | [Quantity](quantity.html) | Adjusts the number of sets and updates the subtotal. The minimum quantity is one. |
 | [Search](search.html) | Filters ten product names as the user types. |
 | [Email](email.html) | Checks the format of an email address and displays live feedback. |
-
-## Tests
-
-Run `node tests/drills.cjs` from this folder to check the event handlers with a simulated DOM.

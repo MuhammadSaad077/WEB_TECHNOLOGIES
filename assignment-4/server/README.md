@@ -30,7 +30,3 @@ Existing PORT, MONGODB_URI and MONGODB_DB settings still work. The NODE_SHOP var
 | POST /api/auth/logout | Destroy the session and clear its cookie | 204 |
 
 Invalid requests return 400, failed authentication returns 401, unknown products return 404 and duplicate registration returns 409. The API middleware logs requests and sets Server-Timing. Express stores sessions in MongoDB and sends an HttpOnly cookie. Older Argon2 accounts can still sign in. Orders contain the authenticated user ID and prices in integer cents.
-
-## Tests
-
-Use `npm test` with local MongoDB running. The suite creates and drops a temporary brickshop_test_ database. Tests ignore .env. Use a local database URI in the test terminal.

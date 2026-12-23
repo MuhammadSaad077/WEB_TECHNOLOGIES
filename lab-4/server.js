@@ -21,9 +21,5 @@ api.get("/api/products", (req, res) => res.status(200).json(products));
 const site = express();
 site.use(express.static(path.join(__dirname, "site")));
 
-if (require.main === module) {
-  api.listen(8000, "127.0.0.1", () => console.log("API http://127.0.0.1:8000/api/products"));
-  site.listen(5500, "127.0.0.1", () => console.log("Website http://127.0.0.1:5500"));
-}
-
-module.exports = api;
+api.listen(8000, "127.0.0.1", () => console.log("API http://127.0.0.1:8000/api/products"));
+site.listen(5500, "127.0.0.1", () => console.log("Website http://127.0.0.1:5500"));

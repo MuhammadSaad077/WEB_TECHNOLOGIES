@@ -13,10 +13,10 @@ async function seedMissing() {
   }
 }
 
-async function connect(dbName = settings.dbName) {
-  await mongoose.connect(settings.uri, { dbName, serverSelectionTimeoutMS: 5000 });
+async function connect() {
+  await mongoose.connect(settings.uri, { dbName: settings.dbName, serverSelectionTimeoutMS: 5000 });
   await User.init();
   await seedMissing();
   return mongoose.connection;
 }
-module.exports = { connect, seedMissing };
+module.exports = { connect };

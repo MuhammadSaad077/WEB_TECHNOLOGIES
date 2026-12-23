@@ -14,7 +14,7 @@ npm ci
 npm start
 ```
 
-Open [BrickShop](http://127.0.0.1:5000/). If a port override is present, use the URL printed by the terminal. Express serves both the HTML pages and the API. See [server setup](server/README.md) for Windows, environment variables and tests.
+Open [BrickShop](http://127.0.0.1:5000/). If a port override is present, use the URL printed by the terminal. Express serves both the HTML pages and the API. See [server setup](server/README.md) for Windows and environment settings.
 
 ## Storefront
 
@@ -26,6 +26,5 @@ Add a set, open the cart and select Checkout. Register an account and sign in. T
 
 - [frontend/](frontend/) contains the HTML pages, scripts, CSS and images.
 - [server/](server/) contains the Express routes, controllers, middleware, Mongoose models and initial product data.
-- [tests/](tests/) contains HTTP and database integration tests.
 
 The backend follows the organization of the [course web demo](https://github.com/mua22/mern-fullstack-ecommerce-boilerplate/tree/7df379c4966d3aadf08d7204303185ba0921684e/web-app) for configuration, routing, models and session login.

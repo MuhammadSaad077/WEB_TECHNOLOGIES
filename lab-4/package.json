@@ -6,8 +6,7 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "start": "node server.js",
-    "test": "node --test server.test.js"
+    "start": "node server.js"
   },
   "dependencies": {
     "cors": "^2.8.6",

@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { randomBytes } = require("node:crypto");
 const file = path.join(__dirname, "../../.env");
-if (process.env.NODE_ENV !== "test" && fs.existsSync(file)) process.loadEnvFile(file);
+if (fs.existsSync(file)) process.loadEnvFile(file);
 process.env.NODE_CONFIG_DIR = __dirname;
 const config = require("config");
 

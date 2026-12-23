@@ -3,8 +3,6 @@ node_modules/
 .env.*
 !.env.example
 *.log
-.venv/
-__pycache__/
 frontend/images/uploads/
 server/config/local*.json
 dist/
