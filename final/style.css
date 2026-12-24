@@ -1,0 +1,139 @@
+/* ===== Custom styles (Bootstrap does grid + navbar; this adds the LEGO look) ===== */
+:root {
+  --lego-yellow: #ffcf00;
+  --lego-red: #d01012;
+  --lego-black: #1a1a1a;
+  --lego-grey: #f4f4f4;
+}
+
+
+body { font-family: "Helvetica Neue", Arial, sans-serif; color: var(--lego-black); }
+
+.site-header { background: var(--lego-yellow); }
+.site-header .navbar { padding: .6rem 0; }
+.site-header .navbar-brand {
+  background: var(--lego-red); color: #fff; font-weight: 900; font-size: .75rem; line-height: 1.05;
+  letter-spacing: 1px; text-align: center; padding: .4rem .55rem; border: 2px solid #fff;
+  outline: 2px solid var(--lego-black); border-radius: 3px;
+}
+.site-header .nav-link { color: var(--lego-black); font-weight: 700; font-size: .9rem; padding: .5rem 1rem; }
+.new-pill { display: inline-block; background: #fff; color: var(--lego-red); font-weight: 700; font-size: .9rem; padding: .4rem 1rem; border-radius: 50px; text-decoration: none; }
+.search-form { min-width: 260px; }
+.search-form .input-group-text, .search-form .form-control { background: #fff; border: 1px solid #ccc; }
+.search-form .input-group-text { border-radius: 50px 0 0 50px; border-right: 0; }
+.search-form .form-control { border-radius: 0 50px 50px 0; border-left: 0; }
+.header-icon { color: var(--lego-black); text-decoration: none; font-size: 1.3rem; display: flex; align-items: center; }
+
+/* Feature image and copy share a grid cell on wide screens. */
+.paris-hero {
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  align-items: center;
+  background: #030e29;
+  color: white;
+}
+.paris-hero img, .hero-copy { grid-area: 1 / 1; }
+.paris-hero img {
+  width: 100%;
+  height: max(360px, 33.333vw);
+  object-fit: cover;
+  object-position: 74% center;
+}
+.hero-copy {
+  z-index: 1;
+  margin-left: 7%;
+  padding: 2rem 0;
+  width: 45%;
+}
+.hero-label {
+  font-size: .8rem;
+  font-weight: bold;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.paris-hero h1 {
+  margin: .24em 0;
+  font-size: clamp(2.6rem, 5vw, 6rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -.05em;
+}
+.paris-hero h1 span { color: var(--lego-yellow); }
+.hero-details { font-size: clamp(.9rem, 1.2vw, 1.25rem); }
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 1.6rem;
+}
+.hero-actions a {
+  color: white;
+  font-weight: bold;
+  text-underline-offset: .35em;
+}
+.hero-actions a:first-child {
+  padding: .8rem 1.35rem;
+  background: var(--lego-yellow);
+  color: var(--lego-black);
+  border-radius: 2rem;
+  text-decoration: none;
+}
+.hero-actions a:first-child:hover { background: white; }
+.hero-actions a:focus-visible { outline: 3px solid white; outline-offset: 5px; }
+.category-strip { padding: 1.25rem 0; background: #f4f4f4; }
+@media (max-width: 767px) {
+  .paris-hero img, .hero-copy { grid-area: auto; }
+  .paris-hero img {
+    height: 64vw;
+    min-height: 0;
+    object-position: 98% center;
+  }
+  .hero-copy { width: auto; margin: 0; text-align: center; padding: 1.5rem .75rem; }
+  .hero-actions { justify-content: center; gap: 1rem; font-size: .92rem; }
+}
+
+.category-tiles { margin-top: 0; max-width: 620px; margin-left: auto; margin-right: auto; }
+.tile { display: block; background: #fff; border: 2px solid #fff; text-decoration: none; color: var(--lego-black);
+  font-weight: 700; font-size: .9rem; padding: .7rem .5rem 0; height: 100%; transition: transform .2s; }
+.tile:hover { transform: translateY(-4px); }
+.tile span { display: block; margin-bottom: .5rem; }
+.tile img { width: 100%; display: block; }
+
+/* ===== Product cards ===== */
+.product-card { border: 1px solid #e3e3e3; border-radius: 12px; transition: transform .2s, box-shadow .2s; overflow: hidden; }
+.product-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,.12); }
+/* Fixed square image box so every card is the same height */
+.card-img-wrap { display: block; aspect-ratio: 1 / 1; overflow: hidden; background: var(--lego-grey); }
+.card-img-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+.product-card .card-title a { color: var(--lego-black); text-decoration: none; }
+.price { font-weight: 800; font-size: 1.15rem; }
+
+/* Keep section headings clear of the sticky header when jumping to #products */
+#products { scroll-margin-top: 80px; }
+
+/* ===== Buttons ===== */
+.btn-lego { background: var(--lego-yellow); color: var(--lego-black); font-weight: 700; border: 2px solid var(--lego-black); }
+.btn-lego:hover { background: var(--lego-black); color: var(--lego-yellow); }
+
+/* ===== Product detail ===== */
+.product-main-img { width: 100%; border-radius: 12px; background: var(--lego-grey); }
+.product-title { font-weight: 800; }
+.qty-input { max-width: 110px; text-align: center; }
+
+/* ===== Footer ===== */
+.site-footer { background: var(--lego-black); color: #ccc; margin-top: 4rem; padding: 3rem 0 1rem; }
+.site-footer h6 { color: #fff; font-weight: 700; }
+.site-footer a { color: #ccc; text-decoration: none; }
+.site-footer a:hover { color: var(--lego-yellow); text-decoration: underline; }
+.footer-bottom { border-top: 1px solid #444; margin-top: 2rem; padding-top: 1rem; font-size: .85rem; }
+
+/* ===== Media queries (custom responsive tweaks on top of Bootstrap) ===== */
+/* Phone */
+@media (max-width: 575.98px) {
+  .price { font-size: 1rem; }
+}
+/* Mobile + tablet: navbar is collapsed */
+@media (max-width: 991.98px) {
+  .search-form { margin: .5rem 0 1rem; min-width: 0; }
+}
