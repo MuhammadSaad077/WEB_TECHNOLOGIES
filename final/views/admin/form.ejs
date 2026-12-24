@@ -1,0 +1,53 @@
+<%- include("../partials/header", { title: product._id ? "Edit product" : "Add product" }) %>
+<main class="container py-5">
+  <div class="card product-card p-4 p-md-5 mx-auto product-form">
+    <h1 class="h2 product-title"><%= product._id ? "Edit product" : "Add a new product" %></h1>
+    <a href="/admin/products" class="text-dark mb-3">Back to products</a>
+    <% if (errors.length) { %>
+      <div class="alert alert-danger" role="alert">
+        <p class="fw-bold mb-1">Please correct these errors</p>
+        <ul class="mb-0">
+          <% errors.forEach(error => { %><li><%= error %></li><% }) %>
+        </ul>
+      </div>
+    <% } %>
+    <form action="<%= product._id ? '/admin/products/' + product._id : '/admin/products' %>" method="post" novalidate>
+      <div class="mb-3">
+        <label for="name" class="form-label fw-bold">Name</label>
+        <input id="name" name="name" class="form-control" value="<%= product.name %>" required>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label for="price" class="form-label fw-bold">Price (€)</label>
+          <input id="price" name="price" class="form-control" inputmode="decimal" value="<%= product.price %>" required>
+        </div>
+        <div class="col-md-6">
+          <label for="stock" class="form-label fw-bold">Stock</label>
+          <input id="stock" name="stock" class="form-control" inputmode="numeric" value="<%= product.stock %>">
+        </div>
+      </div>
+      <div class="mb-3">
+        <label for="category" class="form-label fw-bold">Category</label>
+        <select id="category" name="category" class="form-select" required>
+          <option value="">Choose a category</option>
+          <% if (product.category && !categories.includes(product.category)) { %>
+            <option value="<%= product.category %>" selected><%= product.category %></option>
+          <% } %>
+          <% categories.forEach(category => { %>
+            <option value="<%= category %>" <%= product.category === category ? "selected" : "" %>><%= category %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label for="image" class="form-label fw-bold">Image path or URL</label>
+        <input id="image" name="image" class="form-control" value="<%= product.image %>" placeholder="/images/brick_box.jpg">
+      </div>
+      <div class="mb-4">
+        <label for="description" class="form-label fw-bold">Description</label>
+        <textarea id="description" name="description" rows="4" class="form-control"><%= product.description %></textarea>
+      </div>
+      <button class="btn btn-lego"><%= product._id ? "Save changes" : "Create product" %></button>
+    </form>
+  </div>
+</main>
+<%- include("../partials/footer") %>
