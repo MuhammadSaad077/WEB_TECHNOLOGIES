@@ -7,6 +7,8 @@ const connectDB = require("./db");
 const shopRoutes = require("./routes/shop");
 const adminRoutes = require("./routes/admin");
 const cartRoutes = require("./routes/cart");
+const customerRoutes = require("./routes/customer");
+const Customer = require("./models/Customer");
 
 if (!process.env.ADMIN_PASSWORD || !process.env.SESSION_SECRET) {
   console.error("Set ADMIN_PASSWORD and SESSION_SECRET in your .env file.");
@@ -18,6 +20,7 @@ app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 app.use(express.static(path.join(__dirname, "public")));
 app.locals.cartCount = 0;
+app.locals.customer = null;
 app.locals.isAdmin = false;
 app.locals.isAdminPage = false;
 app.locals.successMessages = [];
@@ -33,6 +36,7 @@ app.use(session({
 app.use(flash());
 app.use((req, res, next) => {
   res.locals.cartCount = (req.session.cart || []).reduce((sum, item) => sum + item.quantity, 0);
+  res.locals.customer = req.session.customer || null;
   res.locals.isAdmin = req.session.isAdmin === true;
   res.locals.isAdminPage = req.path === "/admin" || req.path.startsWith("/admin/");
   res.locals.successMessages = req.flash("success");
@@ -42,6 +46,7 @@ app.use((req, res, next) => {
 
 app.use("/cart", cartRoutes);
 app.use("/admin", adminRoutes);
+app.use("/", customerRoutes);
 app.use("/", shopRoutes);
 
 app.use((req, res) => {
@@ -61,7 +66,7 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 3000;
-connectDB().then(() => {
+connectDB().then(() => Customer.init()).then(() => {
   app.listen(PORT, () => console.log("BrickShop running at http://localhost:" + PORT));
 }).catch(error => {
   console.error("MongoDB connection failed:", error.message);
