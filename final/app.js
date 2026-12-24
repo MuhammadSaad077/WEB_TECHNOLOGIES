@@ -35,9 +35,9 @@ app.use(session({
 }));
 app.use(flash());
 app.use((req, res, next) => {
-  res.locals.cartCount = (req.session.cart || []).reduce((sum, item) => sum + item.quantity, 0);
-  res.locals.customer = req.session.customer || null;
-  res.locals.isAdmin = req.session.isAdmin === true;
+  res.locals.cartCount = (req.session?.cart || []).reduce((sum, item) => sum + item.quantity, 0);
+  res.locals.customer = req.session?.customer || null;
+  res.locals.isAdmin = req.session?.isAdmin === true;
   res.locals.isAdminPage = req.path === "/admin" || req.path.startsWith("/admin/");
   res.locals.successMessages = req.flash("success");
   res.locals.errorMessages = req.flash("error");
@@ -61,7 +61,14 @@ app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
   res.status(500).render("error", {
     title: "Something went wrong", status: 500,
-    message: "Please try again later."
+    message: "Please try again later.",
+    customer: req.session?.customer || null
+  }, (renderError, html) => {
+    if (renderError) {
+      console.error("Error page rendering failed:", renderError);
+      return res.status(500).type("text").send("Something went wrong. Check the server terminal.");
+    }
+    res.send(html);
   });
 });
 
