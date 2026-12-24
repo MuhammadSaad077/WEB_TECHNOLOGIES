@@ -6,6 +6,7 @@ const flash = require("connect-flash");
 const connectDB = require("./db");
 const shopRoutes = require("./routes/shop");
 const adminRoutes = require("./routes/admin");
+const cartRoutes = require("./routes/cart");
 
 if (!process.env.ADMIN_PASSWORD || !process.env.SESSION_SECRET) {
   console.error("Set ADMIN_PASSWORD and SESSION_SECRET in your .env file.");
@@ -16,6 +17,7 @@ const app = express();
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 app.use(express.static(path.join(__dirname, "public")));
+app.locals.cartCount = 0;
 app.locals.isAdmin = false;
 app.locals.isAdminPage = false;
 app.locals.successMessages = [];
@@ -30,6 +32,7 @@ app.use(session({
 }));
 app.use(flash());
 app.use((req, res, next) => {
+  res.locals.cartCount = (req.session.cart || []).reduce((sum, item) => sum + item.quantity, 0);
   res.locals.isAdmin = req.session.isAdmin === true;
   res.locals.isAdminPage = req.path === "/admin" || req.path.startsWith("/admin/");
   res.locals.successMessages = req.flash("success");
@@ -37,6 +40,7 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use("/cart", cartRoutes);
 app.use("/admin", adminRoutes);
 app.use("/", shopRoutes);
 

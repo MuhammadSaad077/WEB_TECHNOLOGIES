@@ -148,3 +148,4 @@ body { font-family: "Helvetica Neue", Arial, sans-serif; color: var(--lego-black
 }
 .admin-login { max-width: 500px; }
 .product-form { max-width: 760px; }
+.cart-image { width: 100%; aspect-ratio: 1; object-fit: contain; background: var(--lego-grey); }

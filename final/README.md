@@ -46,7 +46,11 @@ Open http://localhost:3000/ and http://localhost:3000/admin/login. Use the passw
 
 **Seed warning:** `npm run seed` deletes the products in the database selected by MONGO_URI and inserts 10 records. Re-running the seed restores those records exactly. Use a separate final database and seed before the live demonstration. Do not seed again after changing a price directly in MongoDB unless you want to reset the data.
 
-The exam uses the Express session memory store, suitable for local demonstration. Restarting the server clears admin sessions. The storefront retains the original decorative wishlist/bag icons because customer cart and checkout are outside this final's scope.
+The exam uses the Express session memory store for local demonstration. Restarting the server or destroying the session clears the session data.
+
+## Shopping cart (optional enhancement)
+
+Add a set using the product card or the details page, click the shopping bag to view the cart, change quantities or remove items. The server stores product IDs and quantities in the existing Express session and retrieves the latest prices and stock from MongoDB. It rejects quantities above available stock and removes unavailable products when the cart is viewed. Customer checkout and payment remain outside the final's scope.
 
 ## Routes
 
@@ -54,6 +58,10 @@ The exam uses the Express session memory store, suitable for local demonstration
 | --- | --- |
 | GET / | Render database products, supports q, category, sort and page |
 | GET /products/:id | Render a single product or a styled 404 |
+| GET /cart | Render the session cart with current database prices and totals |
+| POST /cart/add | Add an in-stock product and quantity to the cart |
+| POST /cart/:id/update | Change the quantity of a cart item within available stock |
+| POST /cart/:id/remove | Remove a cart item |
 | GET /admin/login | Show the admin login form |
 | POST /admin/login | Verify ADMIN_PASSWORD, start session or return 401 |
 | POST /admin/logout | Destroy the admin session and redirect |
@@ -112,11 +120,13 @@ All original coursework outside final/ remains unchanged. The first commit is th
 - `public/vendor/bootstrap/bootstrap.bundle.min.js` (added)
 - `public/vendor/bootstrap/bootstrap.min.css` (added)
 - `routes/admin.js` (added)
+- `routes/cart.js` (added, optional cart enhancement)
 - `routes/shop.js` (added)
 - `seed.js` (added)
 - `views/admin/form.ejs` (added)
 - `views/admin/login.ejs` (added)
 - `views/admin/products.ejs` (added)
+- `views/cart.ejs` (added, optional cart enhancement)
 - `views/error.ejs` (added)
 - `views/index.ejs` (added)
 - `views/partials/footer.ejs` (added)
