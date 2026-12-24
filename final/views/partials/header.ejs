@@ -19,6 +19,16 @@
         </button>
 
         <div class="d-flex align-items-center gap-3 order-lg-3">
+          <% if (!isAdminPage) { %>
+            <% if (customer) { %>
+              <span class="small fw-bold"><i class="bi bi-person-circle"></i> <%= customer.name %></span>
+              <form method="post" action="/logout">
+                <button class="btn btn-outline-dark btn-sm" type="submit">Logout</button>
+              </form>
+            <% } else { %>
+              <a href="/login" class="header-icon"><i class="bi bi-person"></i><span class="small ms-1">Sign in</span></a>
+            <% } %>
+          <% } %>
           <a href="/admin/products" class="header-icon"><i class="bi bi-person-circle"></i><span class="small ms-1">Admin</span></a>
           <% if (isAdmin && isAdminPage) { %>
             <form method="post" action="/admin/logout">
