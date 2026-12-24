@@ -1,14 +1,43 @@
 require("dotenv").config();
 const express = require("express");
 const path = require("node:path");
+const session = require("express-session");
+const flash = require("connect-flash");
 const connectDB = require("./db");
 const shopRoutes = require("./routes/shop");
+const adminRoutes = require("./routes/admin");
+
+if (!process.env.ADMIN_PASSWORD || !process.env.SESSION_SECRET) {
+  console.error("Set ADMIN_PASSWORD and SESSION_SECRET in your .env file.");
+  process.exit(1);
+}
 
 const app = express();
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 app.use(express.static(path.join(__dirname, "public")));
+app.locals.isAdmin = false;
+app.locals.isAdminPage = false;
+app.locals.successMessages = [];
+app.locals.errorMessages = [];
 app.use(express.urlencoded({ extended: false }));
+app.use(session({
+  name: "brickshop.sid",
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: { httpOnly: true, sameSite: "lax", maxAge: 2 * 60 * 60 * 1000 }
+}));
+app.use(flash());
+app.use((req, res, next) => {
+  res.locals.isAdmin = req.session.isAdmin === true;
+  res.locals.isAdminPage = req.path === "/admin" || req.path.startsWith("/admin/");
+  res.locals.successMessages = req.flash("success");
+  res.locals.errorMessages = req.flash("error");
+  next();
+});
+
+app.use("/admin", adminRoutes);
 app.use("/", shopRoutes);
 
 app.use((req, res) => {

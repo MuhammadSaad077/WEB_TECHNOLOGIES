@@ -1,0 +1,16 @@
+<%- include("../partials/header", { title: "Admin login" }) %>
+<main class="container py-5">
+  <div class="card product-card mx-auto p-4 p-md-5 admin-login">
+    <h1 class="h2 product-title">Admin login</h1>
+    <p class="text-muted">Sign in to manage the BrickShop catalog.</p>
+    <% if (loginError) { %>
+      <p class="alert alert-danger"><%= loginError %></p>
+    <% } %>
+    <form action="/admin/login" method="post">
+      <label for="password" class="form-label fw-bold">Password</label>
+      <input class="form-control mb-3" type="password" id="password" name="password" required autocomplete="current-password">
+      <button class="btn btn-lego w-100">Log in</button>
+    </form>
+  </div>
+</main>
+<%- include("../partials/footer") %>

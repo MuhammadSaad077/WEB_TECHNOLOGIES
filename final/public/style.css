@@ -146,3 +146,4 @@ body { font-family: "Helvetica Neue", Arial, sans-serif; color: var(--lego-black
   color: var(--lego-black);
   font-weight: 700;
 }
+.admin-login { max-width: 500px; }
