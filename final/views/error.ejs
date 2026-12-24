@@ -1,0 +1,10 @@
+<%- include("partials/header", { title }) %>
+<main class="container py-5">
+  <div class="card product-card p-4 p-md-5 text-center">
+    <p class="price text-danger"><%= status %></p>
+    <h1 class="product-title h2"><%= title %></h1>
+    <p><%= message %></p>
+    <div><a class="btn btn-lego" href="/">Back to shop</a></div>
+  </div>
+</main>
+<%- include("partials/footer") %>
