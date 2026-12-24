@@ -20,7 +20,7 @@
 
         <div class="d-flex align-items-center gap-3 order-lg-3">
           <% if (!isAdminPage) { %>
-            <% if (customer) { %>
+            <% if (typeof customer !== "undefined" && customer) { %>
               <span class="small fw-bold"><i class="bi bi-person-circle"></i> <%= customer.name %></span>
               <form method="post" action="/logout">
                 <button class="btn btn-outline-dark btn-sm" type="submit">Logout</button>
