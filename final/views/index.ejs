@@ -27,10 +27,35 @@
     <section class="container mt-5" id="products">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="fw-bold fs-3 mb-0">Popular sets</h2>
-        <span class="text-muted small"><%= products.length %> products</span>
+        <span class="text-muted small">Showing <%= products.length %> of <%= total %> products</span>
       </div>
+      <form action="/#products" method="get" class="row g-2 align-items-end mb-4 p-3 border rounded bg-light">
+        <div class="col-12 col-md-4">
+          <label for="q" class="form-label fw-bold">Search products</label>
+          <input id="q" name="q" class="form-control" value="<%= q %>" placeholder="Search by name">
+        </div>
+        <div class="col-6 col-md-3">
+          <label for="category" class="form-label fw-bold">Category</label>
+          <select id="category" name="category" class="form-select">
+            <option value="">All categories</option>
+            <% categories.forEach(item => { %>
+              <option value="<%= item %>" <%= category === item ? "selected" : "" %>><%= item %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-6 col-md-3">
+          <label for="sort" class="form-label fw-bold">Sort by</label>
+          <select id="sort" name="sort" class="form-select">
+            <option value="newest" <%= sort === "newest" ? "selected" : "" %>>Newest</option>
+            <option value="price_asc" <%= sort === "price_asc" ? "selected" : "" %>>Price: low to high</option>
+            <option value="price_desc" <%= sort === "price_desc" ? "selected" : "" %>>Price: high to low</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-2"><button class="btn btn-lego w-100">Search</button></div>
+      </form>
       <% if (products.length === 0) { %>
-        <p class="alert alert-light border">No products available</p>
+        <% if (categories.length === 0) { %><p class="alert alert-light border">No products available</p><% } %>
+        <p class="alert alert-light border">No products match your search</p>
       <% } else { %>
         <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
           <% products.forEach(product => { %>
@@ -44,6 +69,11 @@
                   <h5 class="card-title fs-6 mt-1">
                     <a href="/products/<%= product._id %>"><%= product.name %></a>
                   </h5>
+                  <% if (product.stock === 0) { %>
+                    <span class="badge bg-danger align-self-start mb-2">Out of stock</span>
+                  <% } else if (product.stock < L) { %>
+                    <span class="badge bg-warning text-dark align-self-start mb-2">Low stock</span>
+                  <% } %>
                   <p class="price mt-auto mb-2">€<%= product.price.toFixed(2) %></p>
                   <a href="/products/<%= product._id %>" class="btn btn-lego w-100">View set</a>
                 </div>
@@ -52,6 +82,17 @@
           <% }) %>
         </div>
       <% } %>
+      <nav class="mt-4" aria-label="Product pages">
+        <ul class="pagination justify-content-center flex-wrap">
+          <li class="page-item <%= page === 1 ? 'disabled' : '' %>"><a class="page-link" href="<%= pageUrl(Math.max(1, page - 1)) %>">Previous</a></li>
+          <% for (let i = 1; i <= totalPages; i++) { %>
+            <li class="page-item <%= i === page ? 'active' : '' %>">
+              <a class="page-link" href="<%= pageUrl(i) %>" <%= i === page ? 'aria-current=page' : '' %>><%= i %></a>
+            </li>
+          <% } %>
+          <li class="page-item <%= page === totalPages ? 'disabled' : '' %>"><a class="page-link" href="<%= pageUrl(Math.min(totalPages, page + 1)) %>">Next</a></li>
+        </ul>
+      </nav>
     </section>
   </main>
 

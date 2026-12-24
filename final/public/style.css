@@ -137,3 +137,12 @@ body { font-family: "Helvetica Neue", Arial, sans-serif; color: var(--lego-black
 @media (max-width: 991.98px) {
   .search-form { margin: .5rem 0 1rem; min-width: 0; }
 }
+
+/* Catalog pagination uses the existing BrickShop colour palette. */
+.pagination .page-link { color: var(--lego-black); }
+.pagination .active .page-link {
+  background: var(--lego-yellow);
+  border-color: var(--lego-black);
+  color: var(--lego-black);
+  font-weight: 700;
+}
