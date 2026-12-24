@@ -1,0 +1,125 @@
+<%- include("partials/header", { title: "Home" }) %>
+  <main>
+    <section class="paris-hero" aria-labelledby="feature-title">
+      <img src="/images/paris.webp" alt="A brick-built Eiffel Tower beside the Seine at sunset">
+      <div class="hero-copy">
+        <p class="hero-label">LEGO Icons &nbsp; / &nbsp; Set 10307</p>
+        <h1 id="feature-title">Build Paris.<br><span>Brick by brick.</span></h1>
+        <p class="hero-details">Eiffel Tower &nbsp; · &nbsp; 10,001 pieces &nbsp; · &nbsp; Ages 18+</p>
+        <div class="hero-actions">
+          <a href="/products/demo">View set <span aria-hidden="true">→</span></a>
+          <a href="#products">Explore all sets</a>
+        </div>
+      </div>
+    </section>
+
+    <nav class="category-strip" aria-label="Shop categories">
+      <div class="container text-center">
+        <div class="row row-cols-2 row-cols-md-4 g-2 g-md-3 justify-content-center category-tiles">
+          <div class="col"><a href="#products" class="tile"><span>All sets</span><img src="/images/sets.png" alt="All sets"></a></div>
+          <div class="col"><a href="#products" class="tile"><span>Halloween</span><img src="/images/halloween.png" alt="Halloween"></a></div>
+          <div class="col"><a href="#products" class="tile"><span>Sale</span><img src="/images/sale.png" alt="Sale"></a></div>
+          <div class="col"><a href="#products" class="tile"><span>2x points</span><img src="/images/points.png" alt="2x points"></a></div>
+        </div>
+      </div>
+    </nav>
+
+    <section class="container mt-5" id="products">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold fs-3 mb-0">Popular sets</h2>
+        <span class="text-muted small">8 products</span>
+      </div>
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+        <div class="col">
+          <div class="card product-card h-100">
+            <a href="/products/demo" class="card-img-wrap"><img src="/images/ET1.jpg" alt="Eiffel Tower"></a>
+            <div class="card-body d-flex flex-column">
+              <small class="text-muted">LEGO Icons</small>
+              <h5 class="card-title fs-6 mt-1"><a href="/products/demo">Eiffel Tower</a></h5>
+              <p class="price mt-auto mb-2">€629.99</p>
+              <button type="button" class="btn btn-lego w-100">Add to Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card product-card h-100">
+            <a href="/products/demo" class="card-img-wrap"><img src="/images/mellenium.jpg" alt="Millennium Falcon"></a>
+            <div class="card-body d-flex flex-column">
+              <small class="text-muted">LEGO Star Wars</small>
+              <h5 class="card-title fs-6 mt-1"><a href="/products/demo">Millennium Falcon</a></h5>
+              <p class="price mt-auto mb-2">€169.99</p>
+              <button type="button" class="btn btn-lego w-100">Add to Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card product-card h-100">
+            <a href="/products/demo" class="card-img-wrap"><img src="/images/orchid.jpg" alt="Orchid"></a>
+            <div class="card-body d-flex flex-column">
+              <small class="text-muted">LEGO Botanicals</small>
+              <h5 class="card-title fs-6 mt-1"><a href="/products/demo">Orchid</a></h5>
+              <p class="price mt-auto mb-2">€49.99</p>
+              <button type="button" class="btn btn-lego w-100">Add to Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card product-card h-100">
+            <a href="/products/demo" class="card-img-wrap"><img src="/images/lambo.jpg" alt="Lamborghini Sián"></a>
+            <div class="card-body d-flex flex-column">
+              <small class="text-muted">LEGO Technic</small>
+              <h5 class="card-title fs-6 mt-1"><a href="/products/demo">Lamborghini Sián</a></h5>
+              <p class="price mt-auto mb-2">€449.99</p>
+              <button type="button" class="btn btn-lego w-100">Add to Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card product-card h-100">
+            <a href="/products/demo" class="card-img-wrap"><img src="/images/castle.jpg" alt="Hogwarts Castle"></a>
+            <div class="card-body d-flex flex-column">
+              <small class="text-muted">LEGO Harry Potter</small>
+              <h5 class="card-title fs-6 mt-1"><a href="/products/demo">Hogwarts Castle</a></h5>
+              <p class="price mt-auto mb-2">€149.99</p>
+              <button type="button" class="btn btn-lego w-100">Add to Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card product-card h-100">
+            <a href="/products/demo" class="card-img-wrap"><img src="/images/skyline.jpg" alt="Tokyo Skyline"></a>
+            <div class="card-body d-flex flex-column">
+              <small class="text-muted">LEGO Architecture</small>
+              <h5 class="card-title fs-6 mt-1"><a href="/products/demo">Tokyo Skyline</a></h5>
+              <p class="price mt-auto mb-2">€59.99</p>
+              <button type="button" class="btn btn-lego w-100">Add to Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card product-card h-100">
+            <a href="/products/demo" class="card-img-wrap"><img src="/images/bugati.jpg" alt="Bugatti Chiron"></a>
+            <div class="card-body d-flex flex-column">
+              <small class="text-muted">LEGO Speed Champions</small>
+              <h5 class="card-title fs-6 mt-1"><a href="/products/demo">Bugatti Chiron</a></h5>
+              <p class="price mt-auto mb-2">€24.99</p>
+              <button type="button" class="btn btn-lego w-100">Add to Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card product-card h-100">
+            <a href="/products/demo" class="card-img-wrap"><img src="/images/brick_box.jpg" alt="Classic Brick Box"></a>
+            <div class="card-body d-flex flex-column">
+              <small class="text-muted">LEGO Classic</small>
+              <h5 class="card-title fs-6 mt-1"><a href="/products/demo">Classic Brick Box</a></h5>
+              <p class="price mt-auto mb-2">€34.99</p>
+              <button type="button" class="btn btn-lego w-100">Add to Cart</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<%- include("partials/footer") %>

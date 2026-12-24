@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BrickShop – <%= title %></title>
+  <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="/style.css" rel="stylesheet">
+</head>
+<body>
+  <header class="site-header sticky-top">
+    <nav class="navbar navbar-expand-lg">
+      <div class="container-fluid px-3 px-lg-4">
+        <a class="navbar-brand me-3" href="/">BRICK<br>SHOP</a>
+
+        <button class="navbar-toggler order-lg-3 ms-auto me-2" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="d-flex align-items-center gap-3 order-lg-3">
+          <a href="#" class="header-icon d-none d-md-flex"><i class="bi bi-person-circle"></i><span class="small ms-1">Sign Up</span></a>
+          <a href="#" class="header-icon" aria-label="Wishlist"><i class="bi bi-heart"></i></a>
+          <a href="#" class="header-icon" aria-label="Shopping bag"><i class="bi bi-bag"></i><span class="small ms-1">(0)</span></a>
+        </div>
+
+        <div class="collapse navbar-collapse order-lg-2" id="mainNav">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center">
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Shop</a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="/">All sets</a></li>
+                <li><a class="dropdown-item" href="#">Themes</a></li>
+                <li><a class="dropdown-item" href="#">Gifts</a></li>
+              </ul>
+            </li>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Discover</a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="#">Ideas</a></li>
+                <li><a class="dropdown-item" href="#">Events</a></li>
+              </ul>
+            </li>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Help</a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="#">Contact us</a></li>
+                <li><a class="dropdown-item" href="#">Delivery</a></li>
+              </ul>
+            </li>
+            <li class="nav-item ms-lg-2 my-2 my-lg-0"><a class="new-pill" href="#">New</a></li>
+          </ul>
+          <form class="search-form ms-lg-auto me-lg-4" role="search" action="/" method="get">
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input class="form-control" type="search" name="q" placeholder="Search" aria-label="Search">
+            </div>
+          </form>
+        </div>
+      </div>
+    </nav>
+  </header>
+
