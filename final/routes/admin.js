@@ -10,7 +10,7 @@ router.get("/login", (req, res) => {
 });
 
 router.post("/login", (req, res, next) => {
-  if (req.body.password !== process.env.ADMIN_PASSWORD) {
+  if (req.body?.password !== process.env.ADMIN_PASSWORD) {
     return res.status(401).render("admin/login", {
       loginError: "Incorrect password"
     });
@@ -94,6 +94,8 @@ router.post("/products/:id", async (req, res, next) => {
   if (!await Product.exists({ _id: id })) return notFound(res);
   const values = formValues(req.body);
   try {
+    // Validate the full form first so cast errors and all other field errors are shown together.
+    await new Product(values).validate();
     const product = await Product.findByIdAndUpdate(id, values, {
       runValidators: true, new: true
     });
